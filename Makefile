@@ -6,8 +6,8 @@ LDLIBS = $(RAYLIB)/libraylib.a \
          $(shell pkg-config --libs wayland-client wayland-cursor wayland-egl xkbcommon) \
          -lGL -lm -lpthread -ldl -lrt
 
-chess: chess.c
-	$(CC) $(CFLAGS) chess.c $(LDLIBS) -o chess
+chess: chess.c board.c Makefile
+	$(CC) $(CFLAGS) -O2 board.c input.c chess.c $(LDLIBS) -o chess
 
 clean:
 	rm -f chess

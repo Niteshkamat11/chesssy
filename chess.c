@@ -14,6 +14,21 @@ int main(void){
 
     SetConfigFlags(FLAG_WINDOW_RESIZABLE); //this tells raylib that window we are about to create is resizeable
     InitWindow(1280, 800, "Chessy"); //this creates a intial window later we will calculate everything dynamically
+    PieceTextures textures = {
+        .white_pawn   = LoadTexture("assets/pieces/standard/wp.png"),
+        .white_rook   = LoadTexture("assets/pieces/standard/wr.png"),
+        .white_knight = LoadTexture("assets/pieces/standard/wn.png"),
+        .white_bishop = LoadTexture("assets/pieces/standard/wb.png"),
+        .white_queen  = LoadTexture("assets/pieces/standard/wq.png"),
+        .white_king   = LoadTexture("assets/pieces/standard/wk.png"),
+
+        .black_pawn   = LoadTexture("assets/pieces/standard/bp.png"),
+        .black_rook   = LoadTexture("assets/pieces/standard/br.png"),
+        .black_knight = LoadTexture("assets/pieces/standard/bn.png"),
+        .black_bishop = LoadTexture("assets/pieces/standard/bb.png"),
+        .black_queen  = LoadTexture("assets/pieces/standard/bq.png"),
+        .black_king   = LoadTexture("assets/pieces/standard/bk.png"),
+    };
     Font name_font = LoadFontEx(
 
             "/usr/share/fonts/inter/InterVariable.ttf",
@@ -109,11 +124,24 @@ Font rating_font = LoadFontEx(
 
         DrawTextEx(rating_font,"1200 ELO",(Vector2){bottomPlayerBar.x + 56, bottomPlayerBar.y + 30},13,0,secondary_text);
 
-        DrawBoard(&board,board_x , board_y , square_size , selected_row , selected_column); //calling fxn for drawing chess board
+        DrawBoard(&board,board_x , board_y , square_size , selected_row , selected_column,&textures); //calling fxn for drawing chess board
         EndDrawing(); //end drawing 
     }
     UnloadFont(name_font);
     UnloadFont(rating_font);
+    UnloadTexture(textures.white_pawn);
+    UnloadTexture(textures.white_rook);
+    UnloadTexture(textures.white_knight);
+    UnloadTexture(textures.white_bishop);
+    UnloadTexture(textures.white_queen);
+    UnloadTexture(textures.white_king);
+
+    UnloadTexture(textures.black_pawn);
+    UnloadTexture(textures.black_rook);
+    UnloadTexture(textures.black_knight);
+    UnloadTexture(textures.black_bishop);
+    UnloadTexture(textures.black_queen);
+    UnloadTexture(textures.black_king);
     CloseWindow(); //close the window
 
     return 0;

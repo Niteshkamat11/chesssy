@@ -1,3 +1,4 @@
+#include "piece.h"
 #define light_square (Color){220 , 229 , 237 , 255} //light grey box color
 #define dark_square (Color){ 125 , 155 , 178 , 255} //muted steel blue clor 
 #define board_selection (Color){120, 197, 176, 150}
@@ -6,7 +7,7 @@
 
 #define board_size 8
 
-void DrawBoard(Board *board,int Posx , int Posy , int square_size , int selected_row , int selected_coloumn ){
+void DrawBoard(Board *board,int Posx , int Posy , int square_size , int selected_row , int selected_coloumn ,PieceTextures *textures){
     int start_x = Posx;
 
     //creating array for rank for labeling the square
@@ -46,42 +47,64 @@ void DrawBoard(Board *board,int Posx , int Posy , int square_size , int selected
                 DrawRectangle(Posx , Posy , square_size , square_size , board_selection);
             }
             if(board->squares[i][j].type != NONE ){
-                char symbol;
+                Texture2D current_texture = {0};
                 switch(board->squares[i][j].type){
-                    case ROOK : 
-                        symbol = 'R';
+                    case PAWN:
+                        current_texture = board->squares[i][j].who == white_peice
+                            ? textures->white_pawn
+                            : textures->black_pawn;
                         break;
-                    case PAWN : 
-                        symbol = 'P';
+                    case ROOK:
+                        current_texture = board->squares[i][j].who == white_peice
+                            ? textures->white_rook
+                            : textures->black_rook;
                         break;
-                    case KNIGHT :
-                        symbol = 'N';
-                        break;
-                    case KING:
-                        symbol = 'K';
+                    case KNIGHT:
+                        current_texture = board->squares[i][j].who == white_peice
+                            ? textures->white_knight
+                            : textures->black_knight;
                         break;
                     case BISHOP:
-                        symbol = 'B';
+                        current_texture = board->squares[i][j].who == white_peice
+                            ? textures->white_bishop
+                            : textures->black_bishop;
                         break;
-                    case QUEEN :
-                        symbol = 'Q';
+                    case QUEEN:
+                        current_texture = board->squares[i][j].who == white_peice
+                            ? textures->white_queen
+                            : textures->black_queen;
+                        break;
+                    case KING:
+                        current_texture = board->squares[i][j].who == white_peice
+                            ? textures->white_king
+                            : textures->black_king;
                         break;
                     default:
-                        symbol = '?';
-                        break; 
+                        break;
 
                 }
-                char text[] = {symbol, '\0'};
-                int font_size = square_size / 2;
-                int text_width = MeasureText(text, font_size);
-                DrawText(
-                        text,
-                        Posx + (square_size - text_width) / 2,
-                        Posy + (square_size - font_size) / 2,
-                        font_size,
-                        BLACK
-                    );
-                //posx to 80 helps to move right at 80 postion and draw next square . 
+                if(current_texture.id == 0){
+                    continue;
+                }
+                Rectangle source  = {
+                    0 , 0,
+                    (float)current_texture.width,
+                    (float)current_texture.height
+                };
+                Rectangle destination = {
+                    (float)Posx,
+                    (float)Posy,
+                    (float)square_size,
+                    (float)square_size
+                };
+                DrawTexturePro(
+                    current_texture,
+                    source,
+                    destination,
+                    (Vector2){0,0},
+                    0.0f,
+                    WHITE
+            );
             }
             Posx+= square_size; //after one j = 0 finsihes we want to draw next square next to 1st one incrementing
                                 //when in one row 8 box is drawn .  we want to come to next line which is postion x = 0 , y = 80 

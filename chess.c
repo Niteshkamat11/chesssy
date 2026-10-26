@@ -1,5 +1,5 @@
 #define background_Color (Color){ 18  , 25, 36 , 255} // dark blue-charcoal
-#define player_panel (Color){43, 57, 74, 255} // muted slae grey 
+#define player_panel (Color){43, 57, 74, 255} // muted slae grey ches
 #define board_size 8 //size of board . 8 box , 8 row , 8 column
 #define container_color (Color){25 , 35 , 48, 255} //for contaner and sidebar
 #define text_color (Color){241 , 245 , 249, 255} //readable against dark panel
@@ -9,6 +9,7 @@
 #include "raylib.h"
 #include "board.h"
 #include "input.h"
+#include "board_state.h"
 int main(void){
 
     SetConfigFlags(FLAG_WINDOW_RESIZABLE); //this tells raylib that window we are about to create is resizeable
@@ -37,6 +38,8 @@ Font rating_font = LoadFontEx(
     int selected_column = -1;
 
     SetWindowFocused(); //this ensure window can be focused 
+    Board board;
+    StartingPosition(&board);
     while (!WindowShouldClose()) {
 
         int window_width = GetScreenWidth(); //get the actual window width
@@ -106,7 +109,7 @@ Font rating_font = LoadFontEx(
 
         DrawTextEx(rating_font,"1200 ELO",(Vector2){bottomPlayerBar.x + 56, bottomPlayerBar.y + 30},13,0,secondary_text);
 
-        DrawBoard(board_x , board_y , square_size , selected_row , selected_column); //calling fxn for drawing chess board
+        DrawBoard(&board,board_x , board_y , square_size , selected_row , selected_column); //calling fxn for drawing chess board
         EndDrawing(); //end drawing 
     }
     UnloadFont(name_font);

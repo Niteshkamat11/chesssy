@@ -6,7 +6,7 @@
 
 #define board_size 8
 
-void DrawBoard(int Posx , int Posy , int square_size , int selected_row , int selected_coloumn ){
+void DrawBoard(Board *board,int Posx , int Posy , int square_size , int selected_row , int selected_coloumn ){
     int start_x = Posx;
 
     //creating array for rank for labeling the square
@@ -24,7 +24,7 @@ void DrawBoard(int Posx , int Posy , int square_size , int selected_row , int se
                 if(j%2 == 0){ //this ensure alternate color square which is lightsquare in a row.
                     DrawRectangle(Posx, Posy, square_size, square_size, light_square);
                     if(j == 0){ // we always want rank labeling in begining square of each row
-                                   // so it is obvious that posx will be 0 at begining 
+                                // so it is obvious that posx will be 0 at begining 
 
                         DrawText(rank, Posx + 3, Posy +2, 10, BLACK); //drawtext
                     }
@@ -45,19 +45,55 @@ void DrawBoard(int Posx , int Posy , int square_size , int selected_row , int se
             if( i == selected_row && j == selected_coloumn){
                 DrawRectangle(Posx , Posy , square_size , square_size , board_selection);
             }
+            if(board->squares[i][j].type != NONE ){
+                char symbol;
+                switch(board->squares[i][j].type){
+                    case ROOK : 
+                        symbol = 'R';
+                        break;
+                    case PAWN : 
+                        symbol = 'P';
+                        break;
+                    case KNIGHT :
+                        symbol = 'N';
+                        break;
+                    case KING:
+                        symbol = 'K';
+                        break;
+                    case BISHOP:
+                        symbol = 'B';
+                        break;
+                    case QUEEN :
+                        symbol = 'Q';
+                        break;
+                    default:
+                        symbol = '?';
+                        break; 
 
+                }
+                char text[] = {symbol, '\0'};
+                int font_size = square_size / 2;
+                int text_width = MeasureText(text, font_size);
+                DrawText(
+                        text,
+                        Posx + (square_size - text_width) / 2,
+                        Posy + (square_size - font_size) / 2,
+                        font_size,
+                        BLACK
+                    );
+                //posx to 80 helps to move right at 80 postion and draw next square . 
+            }
             Posx+= square_size; //after one j = 0 finsihes we want to draw next square next to 1st one incrementing
-                       //posx to 80 helps to move right at 80 postion and draw next square . 
+                                //when in one row 8 box is drawn .  we want to come to next line which is postion x = 0 , y = 80 
         }
-        //when in one row 8 box is drawn .  we want to come to next line which is postion x = 0 , y = 80 
         Posx = start_x;
         Posy += square_size;
     }
     //array implementation for file 
     const char letter[] = {'a' , 'b' , 'c' , 'd' , 'e', 'f' , 'g' , 'h' , '\0'};
-   //explictily setting the posx to 0 because we want to label last row boxes a to h . 
-   //so from starting 1st box we want to bring position to posx 1st value that was passed in function for the 
-   //first time and keeping y as same . letting us to write whatever we want in last row 1st box
+    //explictily setting the posx to 0 because we want to label last row boxes a to h . 
+    //so from starting 1st box we want to bring position to posx 1st value that was passed in function for the 
+    //first time and keeping y as same . letting us to write whatever we want in last row 1st box
     Posx = start_x;
 
     for(int i = 0 ; i<board_size ; i++){ // loop for accessing last row all 8 boxes
@@ -66,7 +102,7 @@ void DrawBoard(int Posx , int Posy , int square_size , int selected_row , int se
                                           //add one letter
         DrawText(file , Posx+(square_size -10) , Posy-12  ,  10 , BLACK); //drawtext into all square of last row perfectly
         Posx+=square_size; //we want every sqaure so after each box is done we want to shift to next box of last row so 
-                  //adding posx current value by square_size  will shift it to next box
+                           //adding posx current value by square_size  will shift it to next box
     }
 }
 

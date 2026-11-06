@@ -1,7 +1,10 @@
 #ifndef BOARD_H
 #define BOARD_H
-#include "board_state.h"
+
 #include "raylib.h"
+#include "board_state.h"
+
+
 typedef struct {
     Texture2D white_pawn;
     Texture2D white_rook;
@@ -17,6 +20,15 @@ typedef struct {
     Texture2D black_queen;
     Texture2D black_king;
 } PieceTextures;
-void DrawBoard(Board *board,int Posx, int Posy, int square_size , int selected_row , int selected_coloumn, PieceTextures *textures);
+
+void DrawBoard(
+        Board *board,
+        int board_x,
+        int board_y,
+        int square_size,
+        int selected_row,
+        int selected_column,
+        PieceTextures *textures
+);
 #endif
 

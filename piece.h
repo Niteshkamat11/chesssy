@@ -1,24 +1,24 @@
-#ifndef PEICES_H
-#define PEICES_H
+#ifndef PIECE_H
+#define PIECE_H
 
 typedef enum {
-    NONE,
-    PAWN,
-    KNIGHT,
-    KING,
-    QUEEN,
-    BISHOP,
-    ROOK
-}peice_type;
+  PIECE_NONE,
+  PIECE_PAWN,
+  PIECE_KNIGHT,
+  PIECE_KING,
+  PIECE_QUEEN,
+  PIECE_BISHOP,
+  PIECE_ROOK
+}PieceType;
 
 typedef enum{
-    NO_ONE, //for empty
-    white_peice,
-    black_peice
-}whos_peice;
+    COLOR_NONE,
+    PIECE_WHITE,
+    PIECE_BLACK
+}PieceColor;
 
 typedef struct{
-    peice_type type;
-    whos_peice who;
-}piece;
+    PieceType type;
+    PieceColor color;
+}Piece;
 #endif

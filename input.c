@@ -1,7 +1,7 @@
 #include "input.h"
 
-bool mouse_to_board(int mouse_x , int mouse_y , int board_x , int board_y , int square_size , int *row , int *column){
-    
+bool mouse_to_board(int mouse_x , int mouse_y , int board_x , int board_y , int square_size , int *row , int *column)
+{    
     if(mouse_x < board_x || 
             mouse_y < board_y || 
             mouse_x >= board_x + square_size * 8 ||

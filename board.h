@@ -3,6 +3,7 @@
 
 #include "raylib.h"
 #include "board_state.h"
+#include "theme.h"
 
 
 typedef struct {
@@ -28,7 +29,8 @@ void DrawBoard(
         int square_size,
         int selected_row,
         int selected_column,
-        PieceTextures *textures
+        PieceTextures *textures,
+        const BoardTheme *theme
 );
 #endif
 

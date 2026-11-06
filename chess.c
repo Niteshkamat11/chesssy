@@ -2,6 +2,7 @@
 #include "board.h"
 #include "input.h"
 #include "board_state.h"
+#include "theme.h"
 
 #define BACKGROUND_COLOR (Color){ 18  , 25, 36 , 255} // dark blue-charcoal
 #define PLAYER_PANEL (Color){43, 57, 74, 255} // muted slae grey ches
@@ -115,6 +116,8 @@ int main(void)
     SetWindowFocused(); //this ensure window can be focused 
     Board board;
     StartingPosition(&board);
+    ThemeType selected_theme = THEME_BLUE; 
+    BoardTheme current_theme = GetTheme(selected_theme);
     while (!WindowShouldClose()) {
 
         int window_width = GetScreenWidth(); //get the actual window width
@@ -190,7 +193,7 @@ int main(void)
 
         DrawTextEx(rating_font,"1200 ELO",(Vector2){BottomPlayerBar.x + 56, BottomPlayerBar.y + 30},13,0,SECONDARY_TEXT);
 
-        DrawBoard(&board,board_x , board_y , square_size , selected_row , selected_column,&textures); //calling fxn for drawing chess board
+        DrawBoard(&board,board_x , board_y , square_size , selected_row , selected_column,&textures,&current_theme); //calling fxn for drawing chess board
         EndDrawing(); //end drawing 
     }
     UnloadFont(name_font);

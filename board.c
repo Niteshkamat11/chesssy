@@ -1,8 +1,8 @@
 #include "board.h"
 
-#define LIGHT_SQUARE (Color){220 , 229 , 237 , 255} //light grey box color
-#define DARK_SQUARE (Color){ 125 , 155 , 178 , 255} //muted steel blue clor 
-#define BOARD_SELECTION (Color){120, 197, 176, 150}
+// #define LIGHT_SQUARE (Color){220 , 229 , 237 , 255} //light grey box color
+// #define DARK_SQUARE (Color){ 125 , 155 , 178 , 255} //muted steel blue clor 
+// #define BOARD_SELECTION (Color){120, 197, 176, 150}
 
 
 static Texture2D GetPieceTexture(Piece piece, PieceTextures *textures)
@@ -44,7 +44,8 @@ void DrawBoard(Board *board,
         int board_x , int board_y ,
         int square_size , 
         int selected_row , int selected_column ,
-        PieceTextures *textures
+        PieceTextures *textures,
+        const BoardTheme *theme
         )
 {
     int start_x = board_x;
@@ -57,8 +58,8 @@ void DrawBoard(Board *board,
         for(int col = 0 ; col<BOARD_SIZE ; col++)
         {
             Color square_color = ((row + col) %2 ==0)
-                ? LIGHT_SQUARE
-                : DARK_SQUARE;
+                ? theme->light_square
+                : theme->dark_square;
 
             DrawRectangle(board_x, board_y, square_size, square_size, square_color);
 
@@ -70,7 +71,7 @@ void DrawBoard(Board *board,
 
             if( row == selected_row && col == selected_column)
             {
-                DrawRectangle(board_x , board_y , square_size , square_size , BOARD_SELECTION);
+                DrawRectangle(board_x , board_y , square_size , square_size , theme->selection);
             }
 
             Piece piece = board->squares[row][col];

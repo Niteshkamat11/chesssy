@@ -82,11 +82,21 @@ Font rating_font = LoadFontEx(
             int row , column;
 
             if(mouse_to_board(GetMouseX() , GetMouseY() , board_x , board_y , square_size , &row , &column)){
-                selected_row = row;
-                selected_column = column;
+                if(selected_row == -1){
+                    if(board.squares[row][column].type != NONE){
+
+                        selected_row = row;
+                        selected_column = column;
+                    }
+                } 
+                else{
+                    movePiece(&board, selected_row,  selected_column, row, column);
+                    selected_column = -1;
+                    selected_row = -1;
+                }
             }else{
-                selected_column = -1;
                 selected_row = -1;
+                selected_column = -1;
             }
         }
 

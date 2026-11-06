@@ -1,10 +1,11 @@
-#include "board_state.h"
+#include  "board_state.h"
 #include "piece.h"
+
 static const peice_type back_rank[BOARD_SIZE] = {
     ROOK,KNIGHT,BISHOP,QUEEN,KING,BISHOP,KNIGHT,ROOK
 };
-void InitializeBoard(Board *board){
 
+void InitializeBoard(Board *board){
     for(int i = 0 ; i<BOARD_SIZE ; i++){
         for(int j = 0 ; j<BOARD_SIZE ; j++){
             board->squares[i][j].type = NONE;
@@ -12,6 +13,13 @@ void InitializeBoard(Board *board){
         }
     }
 }
+
+void movePiece(Board *board , int from_row , int from_col , int to_row , int to_col){
+    board->squares[to_row][to_col] = board->squares[from_row][from_col];
+    board->squares[from_row][from_col].type = NONE;
+    board->squares[from_row][from_col].who = NO_ONE;
+}
+
 void StartingPosition(Board *board){
     InitializeBoard(board);
         for(int j = 0 ; j<BOARD_SIZE;j++){

@@ -12,12 +12,21 @@ typedef enum {
     THEME_CHESSY,
     THEME_CLASSIC,
     THEME_GREEN,
-    THEME_BLUE,
     THEME_PURPLE,
-    THEME_BROWN,
-    THEME_ICE,
-    THEME_ROSE
+    THEME_ROSE,
+    THEME_MIDNIGHT,
+    THEME_CORAL,
+    THEME_MINT,
+    THEME_DUSK,
+    THEME_MARINE,
+    THEME_WHEAT,
+    THEME_EMERALD,
+    THEME_TEAL,
+    THEME_SANDCASTLE,
+    THEME_WALNUT,
+    THEME_CHARCOAL,
+    THEME_COUNT //for total theme count
+
 } ThemeType;
 BoardTheme GetTheme(ThemeType type);
-BoardTheme GetClassicTheme(void);
 #endif

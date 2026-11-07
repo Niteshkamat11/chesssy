@@ -1,8 +1,10 @@
 #include "raylib.h"
+#include "piece.h"
 #include "board.h"
 #include "input.h"
 #include "board_state.h"
 #include "theme.h"
+#include "piece_set.h"
 
 #define BACKGROUND_COLOR (Color){ 18  , 25, 36 , 255} // dark blue-charcoal
 #define PLAYER_PANEL (Color){43, 57, 74, 255} // muted slae grey ches
@@ -28,10 +30,16 @@ static void UnloadPieceTextures(PieceTextures *textures)
     UnloadTexture(textures->black_king);
 }
 
+static void SmoothTexture(Texture2D *texture)
+{
+    GenTextureMipmaps(texture);
+    SetTextureFilter(*texture, TEXTURE_FILTER_TRILINEAR);
+}
+
 int main(void)
 {
 
-    SetConfigFlags(FLAG_WINDOW_RESIZABLE); //this tells raylib that window we are about to create is resizeable
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT ); //this tells raylib that window we are about to create is resizeable
     InitWindow(1280, 800, "Chessy"); //this creates a intial window later we will calculate everything dynamically
 
     if (!IsWindowReady()) 
@@ -39,21 +47,9 @@ int main(void)
         TraceLog(LOG_ERROR, "Failed to initialize window");
         return 1;
     }
-    PieceTextures textures = {
-        .white_pawn   = LoadTexture("assets/pieces/standard/wp.png"),
-        .white_rook   = LoadTexture("assets/pieces/standard/wr.png"),
-        .white_knight = LoadTexture("assets/pieces/standard/wn.png"),
-        .white_bishop = LoadTexture("assets/pieces/standard/wb.png"),
-        .white_queen  = LoadTexture("assets/pieces/standard/wq.png"),
-        .white_king   = LoadTexture("assets/pieces/standard/wk.png"),
+    PieceSetType selected_pieces = PIECES_STAUNTY;
+    PieceTextures textures = LoadPieceSet(selected_pieces);
 
-        .black_pawn   = LoadTexture("assets/pieces/standard/bp.png"),
-        .black_rook   = LoadTexture("assets/pieces/standard/br.png"),
-        .black_knight = LoadTexture("assets/pieces/standard/bn.png"),
-        .black_bishop = LoadTexture("assets/pieces/standard/bb.png"),
-        .black_queen  = LoadTexture("assets/pieces/standard/bq.png"),
-        .black_king   = LoadTexture("assets/pieces/standard/bk.png"),
-    };
     if (
             !IsTextureValid(textures.white_pawn) ||
             !IsTextureValid(textures.white_rook) ||
@@ -75,15 +71,16 @@ int main(void)
         CloseWindow();
         return 1;
     }
+
     Font name_font = LoadFontEx(
-            "/usr/share/fonts/inter/InterVariable.ttf",
+            "assets/fonts/Nunito-Medium.ttf",
             18,
             0,
             0
     );
 
     Font rating_font = LoadFontEx(
-            "/usr/share/fonts/inter/InterVariable.ttf",
+            "assets/fonts/Nunito-Medium.ttf",
             13,
             0,
             0
@@ -116,7 +113,7 @@ int main(void)
     SetWindowFocused(); //this ensure window can be focused 
     Board board;
     StartingPosition(&board);
-    ThemeType selected_theme = THEME_BLUE; 
+    ThemeType selected_theme = THEME_MINT; 
     BoardTheme current_theme = GetTheme(selected_theme);
     while (!WindowShouldClose()) {
 

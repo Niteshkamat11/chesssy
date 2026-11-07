@@ -3,7 +3,13 @@
 
 // folder names, same order as the enum
 static const char *set_names[] = {
-    "cburnett", "merida", "staunty", "cardinal", "tatiana", "california"
+    "cburnett", "merida", "staunty", "cardinal", "tatiana", "california", 
+    "alpha", "anarcandy", "caliente", "celtic", "chess7",
+    "chessnut", "companion", "cooke", "dubrovny", "fantasy",
+    "firi", "fresca", "gioco", "governor", "horsey",
+    "kiwen-suwi", "kosal", "leipzig", "maestro", "minimal-warmth",
+    "mpchess", "papercut", "pirouetti","reillycraig", "rhosgfx", "riohacha",
+    "shahi-ivory-brown", "spatial"
 };
 
 static Texture2D LoadPiece(const char *set, const char *name)

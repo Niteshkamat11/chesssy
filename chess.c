@@ -30,24 +30,20 @@ static void UnloadPieceTextures(PieceTextures *textures)
     UnloadTexture(textures->black_king);
 }
 
-static void SmoothTexture(Texture2D *texture)
-{
-    GenTextureMipmaps(texture);
-    SetTextureFilter(*texture, TEXTURE_FILTER_TRILINEAR);
-}
 
 int main(void)
 {
 
-    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT ); //this tells raylib that window we are about to create is resizeable
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT | FLAG_WINDOW_HIGHDPI ); //this tells raylib that window we are about to create is resizeable
     InitWindow(1280, 800, "Chessy"); //this creates a intial window later we will calculate everything dynamically
-
     if (!IsWindowReady()) 
     {
         TraceLog(LOG_ERROR, "Failed to initialize window");
         return 1;
     }
-    PieceSetType selected_pieces = PIECES_STAUNTY;
+    float dpi = GetWindowScaleDPI().x;
+    TraceLog(LOG_INFO, "DPI: %.2f", dpi);
+    PieceSetType selected_pieces = PIECES_TATIANA;
     PieceTextures textures = LoadPieceSet(selected_pieces);
 
     if (
@@ -72,16 +68,19 @@ int main(void)
         return 1;
     }
 
+    int name_size = 22;
+    int rating_size = 16;
+
     Font name_font = LoadFontEx(
             "assets/fonts/Nunito-Medium.ttf",
-            18,
+            name_size *dpi,
             0,
             0
     );
 
     Font rating_font = LoadFontEx(
             "assets/fonts/Nunito-Medium.ttf",
-            13,
+            rating_size * dpi,
             0,
             0
     );
@@ -98,12 +97,12 @@ int main(void)
     SetTextureFilter(name_font.texture, TEXTURE_FILTER_BILINEAR);
     SetTextureFilter(rating_font.texture, TEXTURE_FILTER_BILINEAR);
 
-    int margin = 24;
-    int sidebar_width = 280;
-    int layout_gap = 20;
-    int padding = 5; // inner space between container and board 
-    int player_bar_height = 56; //height of panel
-    int panel_board_gap = 12;
+    int margin = 24 ;
+    int sidebar_width = 280 ;
+    int layout_gap = 20 ;
+    int padding = 5 ; // inner space between container and board 
+    int player_bar_height = 56 ; //height of panel
+    int panel_board_gap = 12 ;
 
 
     SetTargetFPS(60); //setting fps = 60
@@ -113,7 +112,7 @@ int main(void)
     SetWindowFocused(); //this ensure window can be focused 
     Board board;
     StartingPosition(&board);
-    ThemeType selected_theme = THEME_MINT; 
+    ThemeType selected_theme = THEME_CHESSY; 
     BoardTheme current_theme = GetTheme(selected_theme);
     while (!WindowShouldClose()) {
 
@@ -181,14 +180,14 @@ int main(void)
         DrawRectangleRounded(BottomPlayerBar, 0.2, 8, PLAYER_PANEL);
         DrawRectangleRounded(PlayerBar, 0.2, 8, PLAYER_PANEL);
 
-        DrawCircle(PlayerBar.x + 30,PlayerBar.y + player_bar_height / 2,18,(Color){83, 106, 130, 255});
-        DrawCircle(BottomPlayerBar.x + 30,BottomPlayerBar.y + player_bar_height / 2,18,(Color){83, 106, 130, 255});
-        DrawTextEx(name_font,"Opponent",(Vector2){PlayerBar.x + 56, PlayerBar.y + 5},18,0,  TEXT_COLOR);
+        DrawCircle(PlayerBar.x + 30 ,PlayerBar.y + player_bar_height / 2,18 ,(Color){83, 106, 130, 255});
+        DrawCircle(BottomPlayerBar.x + 30 ,BottomPlayerBar.y + player_bar_height / 2,18 ,(Color){83, 106, 130, 255});
 
-        DrawTextEx(rating_font,"1200 ELO",(Vector2){PlayerBar.x + 56,PlayerBar.y + 30},13,0,SECONDARY_TEXT);
-        DrawTextEx(name_font,"you",(Vector2){ BottomPlayerBar.x + 56 , BottomPlayerBar.y + 5}, 18 ,0, TEXT_COLOR);
+        DrawTextEx(name_font,"Opponent",(Vector2){PlayerBar.x + 56 , PlayerBar.y + 5 },name_size,0,  TEXT_COLOR);
+        DrawTextEx(rating_font,"1200 ELO",(Vector2){PlayerBar.x + 56 ,PlayerBar.y + 30 },rating_size,0,SECONDARY_TEXT);
 
-        DrawTextEx(rating_font,"1200 ELO",(Vector2){BottomPlayerBar.x + 56, BottomPlayerBar.y + 30},13,0,SECONDARY_TEXT);
+        DrawTextEx(name_font,"you",(Vector2){ BottomPlayerBar.x + 56  , BottomPlayerBar.y + 5}, name_size ,0, TEXT_COLOR);
+        DrawTextEx(rating_font,"1200 ELO",(Vector2){BottomPlayerBar.x + 56 , BottomPlayerBar.y + 30 },rating_size,0,SECONDARY_TEXT);
 
         DrawBoard(&board,board_x , board_y , square_size , selected_row , selected_column,&textures,&current_theme); //calling fxn for drawing chess board
         EndDrawing(); //end drawing 

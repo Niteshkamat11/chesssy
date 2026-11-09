@@ -1,0 +1,10 @@
+#ifndef MOVEMENT_H
+#define MOVEMENT_H
+
+#include "board_state.h"
+
+
+bool IsMoveValid(Board *board , int from_row , int from_col , int to_row , int to_col);
+bool IsPawnMoveValid(Board *board , int from_row , int from_col , int to_row , int to_col);
+
+#endif

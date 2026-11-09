@@ -6,6 +6,8 @@
 
 typedef struct{
     Piece squares[BOARD_SIZE][BOARD_SIZE];
+    PieceColor current_turn;
+
 }Board;
 
 void InitializeBoard(Board *board);

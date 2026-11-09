@@ -43,7 +43,7 @@ int main(void)
     }
     float dpi = GetWindowScaleDPI().x;
     TraceLog(LOG_INFO, "DPI: %.2f", dpi);
-    PieceSetType selected_pieces = PIECES_TATIANA;
+    PieceSetType selected_pieces = PIECES_COOKE;
     PieceTextures textures = LoadPieceSet(selected_pieces);
 
     if (
@@ -112,7 +112,7 @@ int main(void)
     SetWindowFocused(); //this ensure window can be focused 
     Board board;
     StartingPosition(&board);
-    ThemeType selected_theme = THEME_CHESSY; 
+    ThemeType selected_theme = THEME_CORAL; 
     BoardTheme current_theme = GetTheme(selected_theme);
     while (!WindowShouldClose()) {
 

@@ -1,6 +1,7 @@
+#include "movement.h"
+#include "stdbool.h"
 #include  "board_state.h"
 #include "piece.h"
-#include "movement.h"
 static const PieceType back_rank[BOARD_SIZE] = {
     PIECE_ROOK,
     PIECE_KNIGHT,
@@ -25,7 +26,7 @@ void InitializeBoard(Board *board)
     board->current_turn = PIECE_WHITE;
 }
 
-void MovePiece(Board *board ,
+bool MovePiece(Board *board ,
         int from_row , int from_col ,
         int to_row , int to_col)
 {
@@ -34,17 +35,15 @@ void MovePiece(Board *board ,
         board->squares[to_row][to_col] = 
             board->squares[from_row][from_col];
     }else {
-        return;
+        return false;
     }
 
-    if(board->current_turn == PIECE_WHITE){
-        board->current_turn = PIECE_BLACK;
-    }else if(board->current_turn == PIECE_BLACK){
-        board->current_turn = PIECE_WHITE;
-    }
-    
+    board->current_turn = (board->current_turn == PIECE_WHITE)? PIECE_BLACK : PIECE_WHITE;
+
     board->squares[from_row][from_col].type =PIECE_NONE;
     board->squares[from_row][from_col].color = COLOR_NONE;
+
+    return true;
 
 }
 

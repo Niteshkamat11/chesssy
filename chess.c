@@ -148,9 +148,11 @@ int main(void)
                 } 
                 else
                 {
-                    MovePiece(&board, selected_row,  selected_column, row, column);
-                    selected_column = -1;
-                    selected_row = -1;
+                    if(MovePiece(&board, selected_row,  selected_column, row, column)){
+                        selected_column = -1;
+                        selected_row = -1;
+
+                    };
                 }
             }   
         }

@@ -7,7 +7,7 @@ LDLIBS = $(RAYLIB)/libraylib.a \
          -lGL -lm -lpthread -ldl -lrt
 
 chess: chess.c board.c Makefile
-	$(CC) $(CFLAGS) -O2 board.c board_state.c input.c chess.c theme.c pieces.c movement.c $(LDLIBS) -o chess
+	$(CC) $(CFLAGS) -O2 board.c board_state.c input.c chess.c timer.c theme.c pieces.c movement.c $(LDLIBS) -o chess
 
 clean:
 	rm -f chess

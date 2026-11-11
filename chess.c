@@ -5,6 +5,7 @@
 #include "board_state.h"
 #include "theme.h"
 #include "piece_set.h"
+#include "timer.h"
 
 #define BACKGROUND_COLOR (Color){ 18  , 25, 36 , 255} // dark blue-charcoal
 #define PLAYER_PANEL (Color){43, 57, 74, 255} // muted slae grey ches
@@ -30,6 +31,55 @@ static void UnloadPieceTextures(PieceTextures *textures)
     UnloadTexture(textures->black_king);
 }
 
+
+static void DrawClock(
+    Rectangle bar,
+    Font font,
+    float seconds,
+    PieceColor player_color,
+    PieceColor current_turn
+)
+{
+    Rectangle box = {
+        bar.x + bar.width - 105,
+        bar.y + 8,
+        95,
+        bar.height - 16
+    };
+
+    bool active = (player_color == current_turn);
+
+    Color background;
+    Color text_color;
+
+    if (player_color == PIECE_WHITE) {
+        background = active ? RAYWHITE : (Color){180, 180, 180, 255};
+        text_color = BLACK;
+    } else {
+        background = active ? BLACK : (Color){75, 75, 75, 255};
+        text_color = RAYWHITE;
+    }
+
+    DrawRectangleRounded(box, 0.25f, 8, background);
+
+    char buf[16];
+    Timer_Format(seconds, buf, sizeof(buf));
+
+    float size = 24;
+    Vector2 text = MeasureTextEx(font, buf, size, 0);
+
+    DrawTextEx(
+        font,
+        buf,
+        (Vector2){
+            box.x + (box.width - text.x) / 2,
+            box.y + (box.height - text.y) / 2
+        },
+        size,
+        0,
+        text_color
+    );
+}
 
 int main(void)
 {
@@ -85,10 +135,19 @@ int main(void)
             0
     );
 
-    if(!IsFontValid(name_font) || !IsFontValid(rating_font)){
+    int clock_size = 24;
+    Font clock_font = LoadFontEx(
+            "assets/fonts/Nunito-Medium.ttf",
+            clock_size * dpi,
+            0,
+            0
+    );
+
+    if(!IsFontValid(name_font) || !IsFontValid(rating_font) || !IsFontValid(clock_font)){
         TraceLog(LOG_ERROR, "Failed to load one or more font");
         UnloadFont(name_font);
         UnloadFont(rating_font);
+        UnloadFont(clock_font);
         UnloadPieceTextures(&textures);
         CloseWindow();
         return 1;
@@ -96,7 +155,7 @@ int main(void)
 
     SetTextureFilter(name_font.texture, TEXTURE_FILTER_BILINEAR);
     SetTextureFilter(rating_font.texture, TEXTURE_FILTER_BILINEAR);
-
+    SetTextureFilter(clock_font.texture, TEXTURE_FILTER_BILINEAR);
     int margin = 24 ;
     int sidebar_width = 280 ;
     int layout_gap = 20 ;
@@ -114,7 +173,12 @@ int main(void)
     StartingPosition(&board);
     ThemeType selected_theme = THEME_CORAL; 
     BoardTheme current_theme = GetTheme(selected_theme);
+    ChessTimer timer;
+    Timer_Init(&timer, 10 * 60);
     while (!WindowShouldClose()) {
+
+        //timer
+        Timer_Update(&timer, board.current_turn, GetFrameTime());
 
         int window_width = GetScreenWidth(); //get the actual window width
         int window_height = GetScreenHeight(); //actual window height
@@ -133,13 +197,13 @@ int main(void)
         int container_y = (window_height - container_height) / 2;
         int board_y = container_y + padding + player_bar_height + panel_board_gap;
 
-        if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
+        if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && timer.running){
             int row , column;
 
             if(mouse_to_board(GetMouseX() , GetMouseY() , board_x , board_y , square_size , &row , &column)){
                 if(selected_row == -1)
                 {
-                    if(board.squares[row][column].type != PIECE_NONE)
+                    if(board.squares[row][column].type != PIECE_NONE && board.squares[row][column].color == board.current_turn)
                     {
 
                         selected_row = row;
@@ -148,11 +212,17 @@ int main(void)
                 } 
                 else
                 {
+
+
                     if(MovePiece(&board, selected_row,  selected_column, row, column)){
                         selected_column = -1;
                         selected_row = -1;
+                    }
 
-                    };
+                    if(board.squares[row][column].type != PIECE_NONE && board.squares[row][column].color == board.current_turn){
+                        selected_row = row;
+                        selected_column = column;
+                    }
                 }
             }   
         }
@@ -190,12 +260,16 @@ int main(void)
 
         DrawTextEx(name_font,"you",(Vector2){ BottomPlayerBar.x + 56  , BottomPlayerBar.y + 5}, name_size ,0, TEXT_COLOR);
         DrawTextEx(rating_font,"1200 ELO",(Vector2){BottomPlayerBar.x + 56 , BottomPlayerBar.y + 30 },rating_size,0,SECONDARY_TEXT);
+        
+        DrawClock(PlayerBar, clock_font, timer.black_time,PIECE_BLACK, board.current_turn );
+        DrawClock(BottomPlayerBar, clock_font, timer.white_time,PIECE_WHITE, board.current_turn );
 
         DrawBoard(&board,board_x , board_y , square_size , selected_row , selected_column,&textures,&current_theme); //calling fxn for drawing chess board
         EndDrawing(); //end drawing 
     }
     UnloadFont(name_font);
     UnloadFont(rating_font);
+    UnloadFont(clock_font);
     UnloadPieceTextures(&textures);
 
     CloseWindow(); //close the window

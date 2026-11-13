@@ -1,6 +1,7 @@
 #include <stdbool.h>
 #include "board_state.h"
 #include "piece.h"
+#include <stdlib.h>
 
 bool IsPawnMoveValid(Board *board , int from_row , int from_col , int to_row , int to_col){
 
@@ -24,7 +25,7 @@ bool IsPawnMoveValid(Board *board , int from_row , int from_col , int to_row , i
     if(row_diff == direction) return true;
 
     if(from_row == start_row && row_diff == 2 * direction) {
-        
+         
         /*can't move pawn two square up if middle square has piece */
         if(board->squares[middle_row][from_col].type != PIECE_NONE) return false;
        
@@ -32,9 +33,72 @@ bool IsPawnMoveValid(Board *board , int from_row , int from_col , int to_row , i
     }
 
 
-    return false;
+    return false; 
 
 }
+
+
+bool IsKnightMoveValid(Board *board, int from_row, int from_col, int to_row, int to_col){
+    
+    /*Storing color of Knight in variable*/
+    PieceColor color = board -> squares[from_row][from_col].color;
+
+    /* Knight can only move to destination if the square is empty or the piece is black but cant move if there is white piece*/
+    if (board->squares[to_row][to_col].type != PIECE_NONE && board->squares[to_row][to_col].color == color) return false;
+
+    int row_difference = abs(to_row - from_row);
+    int col_difference = abs(to_col - from_col);
+
+    if ((row_difference == 2  && col_difference == 1) || (row_difference == 1 && col_difference == 2)){ 
+    return true; } 
+
+    return false;
+}
+
+
+bool IsRookMoveValid(Board *board, int from_row, int from_col, int to_row, int to_col){
+    
+    PieceColor color = board->squares[from_row][from_col].color;
+    if (board->squares[to_row][to_col].type != PIECE_NONE &&
+    board->squares[to_row][to_col].color == color) return false;
+
+    if ((from_row == to_row) ^ (from_col == to_col)){
+        return true;
+    }
+    return false;
+}
+
+
+bool IsBishopMoveValid(Board *board, int from_row, int from_col, int to_row, int to_col){
+
+    PieceColor color = board->squares[from_row][from_col].color;
+    if (board->squares[to_row][to_col].type != PIECE_NONE && board->squares[to_row][to_col].color == color) return false;
+
+    int row_difference = abs(to_row - from_row);
+    int col_difference = abs(to_col - from_col);
+
+    if (row_difference == col_difference){
+        return true;
+    }
+    return false;    
+}
+
+
+bool IsKingMoveValid(Board *board, int from_row, int from_col, int to_row, int to_col){
+
+    PieceColor color = board->squares[from_row][from_col].color;
+    if (board->squares[to_row][to_col].type != PIECE_NONE && board->squares[to_row][to_col].color == color) return false;
+
+    int row_difference = abs(to_row - from_row);
+    int col_difference = abs(to_col - from_col);
+
+    if ((row_difference <= 1) && (col_difference <= 1)){
+        return true;
+    }
+    return false;
+}
+
+
 
 bool IsMoveValid(Board *board , int from_row , int from_col , int to_row , int to_col){
 
@@ -62,7 +126,26 @@ bool IsMoveValid(Board *board , int from_row , int from_col , int to_row , int t
     if(board->squares[from_row][from_col].type == PIECE_PAWN){
         if(!IsPawnMoveValid(board , from_row , from_col , to_row , to_col)) return false;
     }
-    
+
+    if (board->squares[from_row][from_col].type == PIECE_KNIGHT){
+        if (!IsKnightMoveValid(board, from_row, from_col, to_row, to_col))
+            return false;
+    }
+
+    if (board->squares[from_row][from_col].type == PIECE_ROOK){
+        if (!IsRookMoveValid(board, from_row, from_col, to_row, to_col))
+            return false;
+    }
+
+    if (board->squares[from_row][from_col].type == PIECE_BISHOP){
+        if (!IsBishopMoveValid(board, from_row, from_col, to_row, to_col))
+            return false;
+    }   
+
+    if (board->squares[from_row][from_col].type == PIECE_KING){
+        if (!IsKingMoveValid(board, from_row, from_col, to_row, to_col))
+            return false;
+    }
 
     return true;
 }

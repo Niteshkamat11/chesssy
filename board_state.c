@@ -30,19 +30,35 @@ bool MovePiece(Board *board ,
         int from_row , int from_col ,
         int to_row , int to_col)
 {
-    if(IsMoveValid(board , from_row , from_col , to_row , to_col)){
+    if(!IsMoveValid(board , from_row , from_col , to_row , to_col)) return false;
 
-        board->squares[to_row][to_col] = 
-            board->squares[from_row][from_col];
-    }else {
-        return false;
+
+    Piece moving_piece = board->squares[from_row][from_col];
+
+    if (moving_piece.type == PIECE_PAWN &&
+        from_col != to_col &&
+        board->squares[to_row][to_col].type == PIECE_NONE)
+    {
+        int captured_row = board->previous_move.to_row;
+        int captured_col = board->previous_move.to_col;
+
+        board->squares[captured_row][captured_col].type = PIECE_NONE;
+        board->squares[captured_row][captured_col].color = COLOR_NONE;
     }
+    board->squares[to_row][to_col] = moving_piece; 
 
-    board->current_turn = (board->current_turn == PIECE_WHITE)? PIECE_BLACK : PIECE_WHITE;
-
+    //remove the source
     board->squares[from_row][from_col].type =PIECE_NONE;
     board->squares[from_row][from_col].color = COLOR_NONE;
-
+   
+    //recording the current move into previous move so for future move current move will be previous move
+    board->previous_move.piece_type = moving_piece.type;
+    board->previous_move.from_row = from_row;
+    board->previous_move.from_col = from_col;
+    board->previous_move.to_row = to_row;
+    board->previous_move.to_col = to_col;
+    //switch turn
+    board->current_turn = (board->current_turn == PIECE_WHITE)? PIECE_BLACK : PIECE_WHITE;
     return true;
 
 }

@@ -6,6 +6,7 @@
 #include "theme.h"
 #include "piece_set.h"
 #include "timer.h"
+#include "sound.h"
 
 #define BACKGROUND_COLOR (Color){ 18  , 25, 36 , 255} // dark blue-charcoal
 #define PLAYER_PANEL (Color){43, 57, 74, 255} // muted slae grey ches
@@ -91,9 +92,11 @@ int main(void)
         TraceLog(LOG_ERROR, "Failed to initialize window");
         return 1;
     }
+    ChessSound sound = {0};
+    LoadChessSound(&sound);
     float dpi = GetWindowScaleDPI().x;
     TraceLog(LOG_INFO, "DPI: %.2f", dpi);
-    PieceSetType selected_pieces = PIECES_COOKE;
+    PieceSetType selected_pieces = PIECES_CBURNETT;
     PieceTextures textures = LoadPieceSet(selected_pieces);
 
     if (
@@ -171,7 +174,7 @@ int main(void)
     SetWindowFocused(); //this ensure window can be focused 
     Board board;
     StartingPosition(&board);
-    ThemeType selected_theme = THEME_CORAL; 
+    ThemeType selected_theme = THEME_MARINE; 
     BoardTheme current_theme = GetTheme(selected_theme);
     ChessTimer timer;
     Timer_Init(&timer, 10 * 60);
@@ -214,7 +217,7 @@ int main(void)
                 {
 
 
-                    if(MovePiece(&board, selected_row,  selected_column, row, column)){
+                    if(MovePiece(&board, selected_row,  selected_column, row, column , &sound)){
                         selected_column = -1;
                         selected_row = -1;
                     }
@@ -271,6 +274,8 @@ int main(void)
     UnloadFont(rating_font);
     UnloadFont(clock_font);
     UnloadPieceTextures(&textures);
+
+    UnloadChessSound(&sound);
 
     CloseWindow(); //close the window
 

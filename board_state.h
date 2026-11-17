@@ -2,6 +2,7 @@
 #define BOARD_STATE_H
 
 #include "piece.h"
+#include "sound.h"
 #define BOARD_SIZE 8
 
 typedef struct{
@@ -21,7 +22,7 @@ typedef struct{
 }Board;
 
 void InitializeBoard(Board *board);
-bool MovePiece(Board *board , int from_row , int from_col , int to_row , int to_col);
+bool MovePiece(Board *board , int from_row , int from_col , int to_row , int to_col , ChessSound *sound);
 void StartingPosition(Board *board);
 
 #endif

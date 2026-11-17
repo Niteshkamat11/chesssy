@@ -1,7 +1,9 @@
 #include "movement.h"
+#include "raylib.h"
 #include "stdbool.h"
 #include  "board_state.h"
 #include "piece.h"
+#include "sound.h"
 static const PieceType back_rank[BOARD_SIZE] = {
     PIECE_ROOK,
     PIECE_KNIGHT,
@@ -28,12 +30,13 @@ void InitializeBoard(Board *board)
 
 bool MovePiece(Board *board ,
         int from_row , int from_col ,
-        int to_row , int to_col)
+        int to_row , int to_col, ChessSound *sound )
 {
     if(!IsMoveValid(board , from_row , from_col , to_row , to_col)) return false;
 
 
     Piece moving_piece = board->squares[from_row][from_col];
+    bool iscapture = board->squares[to_row][to_col].type != PIECE_NONE;
 
     if (moving_piece.type == PIECE_PAWN &&
         from_col != to_col &&
@@ -45,7 +48,14 @@ bool MovePiece(Board *board ,
         board->squares[captured_row][captured_col].type = PIECE_NONE;
         board->squares[captured_row][captured_col].color = COLOR_NONE;
     }
-    board->squares[to_row][to_col] = moving_piece; 
+    board->squares[to_row][to_col] = moving_piece;
+    if(iscapture){
+        PlayChessSound(sound , SOUND_CAPTURE);
+    }else{
+        PlayChessSound(sound , SOUND_MOVE);
+
+    }
+
 
     //remove the source
     board->squares[from_row][from_col].type =PIECE_NONE;

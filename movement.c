@@ -5,14 +5,10 @@
 
 bool IsPawnMoveValid(Board *board , int from_row , int from_col , int to_row , int to_col){
 
-    /* since the pawn moves in same column so if column is different move is invalid */
-    if(from_col != to_col) return false;
-    
-    /* storing color of pawn in variable */
-    int color = board->squares[from_row][from_col].color;
+        
+    /* storing color of pawn in a enum variable */
+    PieceColor color = board->squares[from_row][from_col].color;
 
-    /* pawn can only move to destination square if it is empty . so if it is not then move is invalid */
-    if(board->squares[to_row][to_col].type != PIECE_NONE) return false;
     
     /* so according to color set direction -1 or 1 since white goes on decreasing row and black on increasing */
     int direction = (color == PIECE_WHITE) ? -1 : 1;
@@ -22,15 +18,42 @@ bool IsPawnMoveValid(Board *board , int from_row , int from_col , int to_row , i
 
     int middle_row = from_row + direction;
 
-    if(row_diff == direction) return true;
-
+    /* for single square up pawn validation */
+    if(row_diff == direction && from_col == to_col){
+        /* pawn can only move to destination square if it is empty . so if it is not then move is invalid */
+       if(board->squares[to_row][to_col].type != PIECE_NONE) return false;
+        return true;
+    } 
+    
+    /* for two square up pawn move validation  */
     if(from_row == start_row && row_diff == 2 * direction) {
          
+        /* pawn can only move to destination square if it is empty . so if it is not then move is invalid */
+        if(board->squares[to_row][to_col].type != PIECE_NONE) return false;
         /*can't move pawn two square up if middle square has piece */
         if(board->squares[middle_row][from_col].type != PIECE_NONE) return false;
+
        
         return true;
     }
+
+    //En Pasant
+    PreviousMove prev = board->previous_move;
+
+    if(prev.piece_type == PIECE_PAWN && abs(prev.to_row - prev.from_row) == 2 &&
+            from_row == prev.to_row && abs(from_col - prev.to_col) ==1 &&
+            to_row == from_row + direction && 
+            to_col == prev.to_col &&
+            board->squares[to_row][to_col].type == PIECE_NONE &&
+            board->squares[prev.to_row][prev.to_col].color != color)
+    {
+        return true;
+    }
+
+    //diagonal capture
+
+
+      
 
 
     return false; 

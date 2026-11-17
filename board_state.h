@@ -5,8 +5,18 @@
 #define BOARD_SIZE 8
 
 typedef struct{
+    int from_row;
+    int from_col;
+    int to_row;
+    int to_col;
+    PieceType piece_type;
+}PreviousMove;
+
+
+typedef struct{
     Piece squares[BOARD_SIZE][BOARD_SIZE];
     PieceColor current_turn;
+    PreviousMove previous_move;
 
 }Board;
 

@@ -48,7 +48,16 @@ bool MovePiece(Board *board ,
         board->squares[captured_row][captured_col].type = PIECE_NONE;
         board->squares[captured_row][captured_col].color = COLOR_NONE;
     }
+    //rn hardcoding the promotion to queen for testing for piece white
+    if(to_row == 0 && moving_piece.color == PIECE_WHITE && moving_piece.type == PIECE_PAWN){
+        moving_piece.type = PIECE_QUEEN;
+    }
+    if(to_row == 7 && moving_piece.color == PIECE_BLACK && moving_piece.type == PIECE_PAWN){
+        moving_piece.type = PIECE_QUEEN;
+    }
     board->squares[to_row][to_col] = moving_piece;
+
+    //capture piece sound
     if(iscapture){
         PlayChessSound(sound , SOUND_CAPTURE);
     }else{

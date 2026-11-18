@@ -167,14 +167,14 @@ int main(void)
     int panel_board_gap = 12 ;
 
 
-    SetTargetFPS(60); //setting fps = 60
+    SetTargetFPS(120); //setting fps = 60
     int selected_row = -1;
     int selected_column = -1;
 
     SetWindowFocused(); //this ensure window can be focused 
     Board board;
     StartingPosition(&board);
-    ThemeType selected_theme = THEME_MARINE; 
+    ThemeType selected_theme = THEME_CHESSY; 
     BoardTheme current_theme = GetTheme(selected_theme);
     ChessTimer timer;
     Timer_Init(&timer, 10 * 60);

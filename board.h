@@ -21,7 +21,7 @@ typedef struct {
     Texture2D black_queen;
     Texture2D black_king;
 } PieceTextures;
-
+Texture2D GetPieceTexture(Piece piece, PieceTextures *textures);
 void DrawBoard(
         Board *board,
         int board_x,

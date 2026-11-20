@@ -86,10 +86,23 @@ bool IsRookMoveValid(Board *board, int from_row, int from_col, int to_row, int t
     if (board->squares[to_row][to_col].type != PIECE_NONE &&
     board->squares[to_row][to_col].color == color) return false;
 
-    if ((from_row == to_row) ^ (from_col == to_col)){
-        return true;
+    if (!((from_row == to_row) ^ (from_col == to_col))) return false;
+
+    int row_direction = (to_row > from_row) - (to_row < from_row);
+    int col_direction = (to_col > from_col) - (to_col < from_col);
+
+    int row = from_row + row_direction;
+    int col = from_col + col_direction;
+
+    while (row != to_row || col != to_col){
+        if (board->squares[row][col].type != PIECE_NONE)
+            return false;
+
+        row += row_direction;
+        col += col_direction;
     }
-    return false;
+
+    return true;
 }
 
 
@@ -101,10 +114,23 @@ bool IsBishopMoveValid(Board *board, int from_row, int from_col, int to_row, int
     int row_difference = abs(to_row - from_row);
     int col_difference = abs(to_col - from_col);
 
-    if (row_difference == col_difference){
-        return true;
+    if (!(row_difference == col_difference)) return false;
+
+    int row_direction = (to_row > from_row) - (to_row < from_row);
+    int col_direction = (to_col > from_col) - (to_col < from_col);
+
+    int row = from_row + row_direction;
+    int col = from_col + col_direction;
+
+    while (row != to_row || col != to_col){
+        if (board->squares[row][col].type != PIECE_NONE)
+            return false;
+
+        row += row_direction;
+        col += col_direction;
     }
-    return false;    
+
+    return true;    
 }
 
 

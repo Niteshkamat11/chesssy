@@ -202,32 +202,85 @@ int main(void)
 
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && timer.running){
             int row , column;
+            if(board.promotion.Active){
+                Vector2 mouse = GetMousePosition();
 
-            if(mouse_to_board(GetMouseX() , GetMouseY() , board_x , board_y , square_size , &row , &column)){
-                if(selected_row == -1)
-                {
-                    if(board.squares[row][column].type != PIECE_NONE && board.squares[row][column].color == board.current_turn)
-                    {
+                int promotion_col = board.promotion.to_col;
+                bool white_promotion = board.promotion.to_row == 0;
 
-                        selected_row = row;
-                        selected_column = column;
-                    }
-                } 
-                else
-                {
+                float panel_x = board_x + promotion_col * square_size;
+                bool promotion_option_clicked = false;
 
+                for (int i = 0; i < 4; i++) {
 
-                    if(MovePiece(&board, selected_row,  selected_column, row, column , &sound)){
-                        selected_column = -1;
+                    int row = white_promotion ? i : 7 - i;
+                    float y = board_y + row * square_size;
+
+                    Rectangle option_rect = {
+                        panel_x,
+                        y,
+                        square_size,
+                        square_size
+                    };
+
+                    if (CheckCollisionPointRec(mouse, option_rect)) {
+                        promotion_option_clicked = true;
+                        PieceType chosen_piece;
+
+                        switch (i) {
+                            case 0: chosen_piece = PIECE_QUEEN;  break;
+                            case 1: chosen_piece = PIECE_ROOK;   break;
+                            case 2: chosen_piece = PIECE_BISHOP; break;
+                            case 3: chosen_piece = PIECE_KNIGHT; break;
+                            default: continue;
+                        }
+                        MovePiece(
+                                &board,
+                                board.promotion.from_row,
+                                board.promotion.from_col,
+                                board.promotion.to_row,
+                                board.promotion.to_col,
+                                &sound,
+                                chosen_piece
+                                );
+
                         selected_row = -1;
+                        selected_column = -1;
                     }
-
-                    if(board.squares[row][column].type != PIECE_NONE && board.squares[row][column].color == board.current_turn){
-                        selected_row = row;
-                        selected_column = column;
+                    if (!promotion_option_clicked) {
+                        board.promotion.Active = false;
+                        selected_row = -1;
+                        selected_column = -1;
                     }
                 }
-            }   
+
+            }else{
+                if(mouse_to_board(GetMouseX() , GetMouseY() , board_x , board_y , square_size , &row , &column)){
+                    if(selected_row == -1)
+                    {
+                        if(board.squares[row][column].type != PIECE_NONE && board.squares[row][column].color == board.current_turn)
+                        {
+
+                            selected_row = row;
+                            selected_column = column;
+                        }
+                    } 
+                    else
+                    {
+
+
+                        if(MovePiece(&board, selected_row,  selected_column, row, column , &sound , PIECE_NONE)){
+                            selected_column = -1;
+                            selected_row = -1;
+                        }
+
+                        if(board.squares[row][column].type != PIECE_NONE && board.squares[row][column].color == board.current_turn){
+                            selected_row = row;
+                            selected_column = column;
+                        }
+                    }
+                }   
+            }
         }
 
         Rectangle PlayerBar = {
@@ -268,6 +321,97 @@ int main(void)
         DrawClock(BottomPlayerBar, clock_font, timer.white_time,PIECE_WHITE, board.current_turn );
 
         DrawBoard(&board,board_x , board_y , square_size , selected_row , selected_column,&textures,&current_theme); //calling fxn for drawing chess board
+        if (board.promotion.Active) {
+
+            int promotion_col = board.promotion.to_col;
+            bool white_promotion = board.promotion.to_row == 0;
+
+            float option_size = square_size;
+
+            float panel_x = board_x + promotion_col * square_size;
+            float panel_y = board_y;
+
+            Color promotion_color = (Color){250, 250, 250, 255};
+            
+            /* Drawing shadow so that promotion squares look little bit elevated */
+            int shadow_start_row = white_promotion ? 0 : 4;
+            DrawRectangle(
+                    panel_x + 4,
+                    board_y + shadow_start_row * square_size + 4,
+                    option_size,
+                    square_size * 4,
+                    (Color){0, 0, 0, 90}
+                    );
+
+
+            for (int i = 0; i < 4; i++) {
+
+
+                int row = white_promotion ? i : 7 - i;
+
+                float y = panel_y + row * square_size;
+
+                DrawRectangle(
+                        panel_x,
+                        y,
+                        option_size,
+                        option_size,
+                        promotion_color
+                        );
+                Piece promotion_piece = {0};
+
+                promotion_piece.color = board.squares[board.promotion.from_row][board.promotion.from_col].color;
+
+                switch (i) {
+                    case 0: promotion_piece.type = PIECE_QUEEN;  break;
+                    case 1: promotion_piece.type = PIECE_ROOK;    break;
+                    case 2: promotion_piece.type = PIECE_BISHOP;  break;
+                    case 3: promotion_piece.type = PIECE_KNIGHT; break;
+                }
+                Texture2D piece_texture = {0};
+                switch (promotion_piece.type) {
+                    case PIECE_QUEEN:
+                        piece_texture = promotion_piece.color == PIECE_WHITE ?
+                            textures.white_queen : textures.black_queen;
+                        break;
+
+                    case PIECE_ROOK:
+                        piece_texture = promotion_piece.color == PIECE_WHITE ?
+                            textures.white_rook : textures.black_rook;
+                        break;
+
+                    case PIECE_BISHOP:
+                        piece_texture = promotion_piece.color == PIECE_WHITE ?
+                            textures.white_bishop : textures.black_bishop;
+                        break;
+
+                    case PIECE_KNIGHT:
+                        piece_texture = promotion_piece.color == PIECE_WHITE ?
+                            textures.white_knight : textures.black_knight;
+                        break;
+                    default:
+                        break;
+                }
+
+                float piece_padding = square_size * 0.08f;
+
+                DrawTexturePro(
+                        piece_texture,
+                        (Rectangle){0, 0, piece_texture.width, piece_texture.height},
+                        (Rectangle){
+                        panel_x + piece_padding,
+                        y + piece_padding,
+                        option_size - 2 * piece_padding,
+                        option_size - 2 * piece_padding
+                        },
+                        (Vector2){0, 0},
+                        0.0f,
+                        WHITE
+                        );
+
+            }
+
+        }
         EndDrawing(); //end drawing 
     }
     UnloadFont(name_font);

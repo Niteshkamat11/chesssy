@@ -13,16 +13,24 @@ typedef struct{
     PieceType piece_type;
 }PreviousMove;
 
+typedef struct{
+    bool Active;
+    int from_row;
+    int to_row;
+    int from_col;
+    int to_col;
+}PawnPromotion;
 
 typedef struct{
     Piece squares[BOARD_SIZE][BOARD_SIZE];
     PieceColor current_turn;
     PreviousMove previous_move;
+    PawnPromotion promotion;
 
 }Board;
 
 void InitializeBoard(Board *board);
-bool MovePiece(Board *board , int from_row , int from_col , int to_row , int to_col , ChessSound *sound);
+bool MovePiece(Board *board , int from_row , int from_col , int to_row , int to_col , ChessSound *sound , PieceType promotion_type);
 void StartingPosition(Board *board);
 
 #endif

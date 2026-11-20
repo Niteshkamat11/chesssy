@@ -17,6 +17,7 @@ static const PieceType back_rank[BOARD_SIZE] = {
 
 void InitializeBoard(Board *board)
 {
+    board->promotion.Active = false; 
     for(int row = 0 ; row<BOARD_SIZE ;row++)
     {
         for(int col = 0 ; col<BOARD_SIZE ; col++)
@@ -30,12 +31,15 @@ void InitializeBoard(Board *board)
 
 bool MovePiece(Board *board ,
         int from_row , int from_col ,
-        int to_row , int to_col, ChessSound *sound )
+        int to_row , int to_col, ChessSound *sound , PieceType promotion_type)
 {
     if(!IsMoveValid(board , from_row , from_col , to_row , to_col)) return false;
 
 
     Piece moving_piece = board->squares[from_row][from_col];
+    if (board->promotion.Active) {
+        moving_piece.type = promotion_type;
+    }
     bool iscapture = board->squares[to_row][to_col].type != PIECE_NONE;
 
     if (moving_piece.type == PIECE_PAWN &&
@@ -48,14 +52,25 @@ bool MovePiece(Board *board ,
         board->squares[captured_row][captured_col].type = PIECE_NONE;
         board->squares[captured_row][captured_col].color = COLOR_NONE;
     }
-    //rn hardcoding the promotion to queen for testing for piece white
-    if(to_row == 0 && moving_piece.color == PIECE_WHITE && moving_piece.type == PIECE_PAWN){
-        moving_piece.type = PIECE_QUEEN;
+
+    if(moving_piece.type == PIECE_PAWN 
+            && 
+            ((to_row == 0 && moving_piece.color == PIECE_WHITE) || 
+                (to_row == 7 && moving_piece.color == PIECE_BLACK))
+            )
+    {
+        board->promotion.Active = true;
+        board->promotion.from_row = from_row;
+        board->promotion.from_col = from_col;
+        board->promotion.to_row = to_row;
+        board->promotion.to_col = to_col;
+
+        return true;
+
     }
-    if(to_row == 7 && moving_piece.color == PIECE_BLACK && moving_piece.type == PIECE_PAWN){
-        moving_piece.type = PIECE_QUEEN;
-    }
+
     board->squares[to_row][to_col] = moving_piece;
+    board->promotion.Active = false;
 
     //capture piece sound
     if(iscapture){

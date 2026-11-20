@@ -5,7 +5,7 @@
 // #define BOARD_SELECTION (Color){120, 197, 176, 150}
 
 
-static Texture2D GetPieceTexture(Piece piece, PieceTextures *textures)
+Texture2D GetPieceTexture(Piece piece, PieceTextures *textures)
 {
     switch(piece.type)
     {

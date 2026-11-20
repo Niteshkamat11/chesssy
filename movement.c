@@ -51,13 +51,14 @@ bool IsPawnMoveValid(Board *board , int from_row , int from_col , int to_row , i
     }
 
     //diagonal capture
+    if(board->squares[to_row][to_col].type != PIECE_NONE
+            && to_row == from_row + direction 
+            && (to_col == from_col -1 || to_col == from_col +1)
+            ) return true;
 
+    return false;
 
-      
-
-
-    return false; 
-
+    //pawn promotion
 }
 
 
@@ -71,9 +72,9 @@ bool IsKnightMoveValid(Board *board, int from_row, int from_col, int to_row, int
 
     int row_difference = abs(to_row - from_row);
     int col_difference = abs(to_col - from_col);
-
-    if ((row_difference == 2  && col_difference == 1) || (row_difference == 1 && col_difference == 2)){ 
-    return true; } 
+    
+    //for movement of knight we move row 2 row up/down and 1 column right/ left or 1 row up/down and 2 column right/left
+    if ((row_difference == 2  && col_difference == 1) || (row_difference == 1 && col_difference == 2)) return true;  
 
     return false;
 }

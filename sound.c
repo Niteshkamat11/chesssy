@@ -7,12 +7,14 @@ void LoadChessSound(ChessSound *sound){
     sound->capture = LoadSound("assets/sounds/capture.wav");
     sound->check = LoadSound("assets/sounds/check.wav");
     sound->checkmate = LoadSound("assets/sounds/checkmate.wav");
+    sound->promotion = LoadSound("assets/sounds/promotion.wav");
 }
  void UnloadChessSound(ChessSound *sound){
     UnloadSound(sound->move);
     UnloadSound(sound->capture);
     UnloadSound(sound->check);
     UnloadSound(sound->checkmate);
+    UnloadSound(sound->promotion);
 
     CloseAudioDevice();
 }
@@ -30,6 +32,9 @@ void PlayChessSound(ChessSound *sound , SoundType type){
                 break;
         case SOUND_CHECKMATE:
                 PlaySound(sound->checkmate);
+                break;
+        case SOUND_PROMOTION:
+                PlaySound(sound->promotion);
                 break;
     }
 }

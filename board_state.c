@@ -41,6 +41,7 @@ bool MovePiece(Board *board ,
         moving_piece.type = promotion_type;
     }
     bool iscapture = board->squares[to_row][to_col].type != PIECE_NONE;
+    bool is_promotion = board->promotion.Active;
 
     if (moving_piece.type == PIECE_PAWN &&
         from_col != to_col &&
@@ -72,12 +73,13 @@ bool MovePiece(Board *board ,
     board->squares[to_row][to_col] = moving_piece;
     board->promotion.Active = false;
 
-    //capture piece sound
-    if(iscapture){
+    //Play sound accordingly
+    if(is_promotion){
+        PlayChessSound(sound , SOUND_PROMOTION); 
+    }else if(iscapture){
         PlayChessSound(sound , SOUND_CAPTURE);
     }else{
         PlayChessSound(sound , SOUND_MOVE);
-
     }
 
 

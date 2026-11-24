@@ -139,13 +139,13 @@ bool IsKingMoveValid(Board *board, int from_row, int from_col, int to_row, int t
     PieceColor color = board->squares[from_row][from_col].color;
     if (board->squares[to_row][to_col].type != PIECE_NONE && board->squares[to_row][to_col].color == color) return false;
 
-    int row_difference = abs(to_row - from_row);
-    int col_difference = abs(to_col - from_col);
+    int row_diff = abs(to_row - from_row);
+    int col_diff = abs(to_col - from_col);
 
-    if ((row_difference <= 1) && (col_difference <= 1)){
-        return true;
+    if ((row_diff == 0 && col_diff == 0) || row_diff > 1 || col_diff > 1){
+        return false;
     }
-    return false;
+    return true;
 }
 
 

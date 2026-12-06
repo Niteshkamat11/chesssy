@@ -148,7 +148,13 @@ bool IsKingMoveValid(Board *board, int from_row, int from_col, int to_row, int t
     return true;
 }
 
+/* since QUEEN is the combination of bishop and rook just reusing bishop and rook logic again */
+bool IsQueenMoveValid(Board *board, int from_row, int from_col, int to_row, int to_col){
+    if(IsRookMoveValid(board,  from_row,  from_col,  to_row,  to_col)) return true;
+    if(IsBishopMoveValid(board,  from_row,  from_col,  to_row,  to_col)) return true;
 
+    return false;
+}
 
 bool IsMoveValid(Board *board , int from_row , int from_col , int to_row , int to_col){
 
@@ -176,25 +182,33 @@ bool IsMoveValid(Board *board , int from_row , int from_col , int to_row , int t
     if(board->squares[from_row][from_col].type == PIECE_PAWN){
         if(!IsPawnMoveValid(board , from_row , from_col , to_row , to_col)) return false;
     }
-
+    /* if we are trying to move knight then call IsKnightMoveValid func to check whether move is valid or not */
     if (board->squares[from_row][from_col].type == PIECE_KNIGHT){
         if (!IsKnightMoveValid(board, from_row, from_col, to_row, to_col))
             return false;
     }
 
+    /* if we are trying to move rook then call IsRookMoveValid func to check whether move is valid or not */
     if (board->squares[from_row][from_col].type == PIECE_ROOK){
         if (!IsRookMoveValid(board, from_row, from_col, to_row, to_col))
             return false;
     }
 
+    /* if we are trying to move bishop then call IsBishopMoveValid func to check whether move is valid or not */
     if (board->squares[from_row][from_col].type == PIECE_BISHOP){
         if (!IsBishopMoveValid(board, from_row, from_col, to_row, to_col))
             return false;
     }   
 
+    /* if we are trying to move KING then call IsKingMoveValid func to check whether move is valid or not */
     if (board->squares[from_row][from_col].type == PIECE_KING){
         if (!IsKingMoveValid(board, from_row, from_col, to_row, to_col))
             return false;
+    }
+
+    /* if we are trying to move QUEEN then call IsKingMoveValid func to check whether move is valid or not */
+    if (board->squares[from_row][from_col].type == PIECE_QUEEN){
+        if(!IsQueenMoveValid(board,  from_row, from_col, to_row, to_col)) return false;
     }
 
     return true;

@@ -247,11 +247,11 @@ int main(void)
                         selected_row = -1;
                         selected_column = -1;
                     }
-                    if (!promotion_option_clicked) {
-                        board.promotion.Active = false;
-                        selected_row = -1;
-                        selected_column = -1;
-                    }
+                }
+                if (!promotion_option_clicked) {
+                    board.promotion.Active = false;
+                    selected_row = -1;
+                    selected_column = -1;
                 }
 
             }else{
@@ -335,8 +335,9 @@ int main(void)
             
             /* Drawing shadow so that promotion squares look little bit elevated */
             int shadow_start_row = white_promotion ? 0 : 4;
+            float shadow_x = (promotion_col == 7) ? panel_x -4 : panel_x + 4;
             DrawRectangle(
-                    panel_x + 4,
+                    shadow_x,
                     board_y + shadow_start_row * square_size + 4,
                     option_size,
                     square_size * 4,

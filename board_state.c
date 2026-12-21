@@ -4,6 +4,7 @@
 #include  "board_state.h"
 #include "piece.h"
 #include "sound.h"
+#include "stdio.h"
 static const PieceType back_rank[BOARD_SIZE] = {
     PIECE_ROOK,
     PIECE_KNIGHT,
@@ -41,6 +42,7 @@ bool MovePiece(Board *board ,
         moving_piece.type = promotion_type;
     }
     bool iscapture = board->squares[to_row][to_col].type != PIECE_NONE;
+    bool is_promotion = board->promotion.Active;
 
     if (moving_piece.type == PIECE_PAWN &&
         from_col != to_col &&
@@ -72,12 +74,13 @@ bool MovePiece(Board *board ,
     board->squares[to_row][to_col] = moving_piece;
     board->promotion.Active = false;
 
-    //capture piece sound
-    if(iscapture){
+    //Play sound accordingly
+    if(is_promotion){
+        PlayChessSound(sound , SOUND_PROMOTION); 
+    }else if(iscapture){
         PlayChessSound(sound , SOUND_CAPTURE);
     }else{
         PlayChessSound(sound , SOUND_MOVE);
-
     }
 
 
@@ -91,8 +94,13 @@ bool MovePiece(Board *board ,
     board->previous_move.from_col = from_col;
     board->previous_move.to_row = to_row;
     board->previous_move.to_col = to_col;
+
     //switch turn
     board->current_turn = (board->current_turn == PIECE_WHITE)? PIECE_BLACK : PIECE_WHITE;
+   // check if king is in check. if it is then playsound
+    if(IsKingInCheck(board, board->current_turn)){
+       PlayChessSound(sound , SOUND_CHECK);
+   }
     return true;
 
 }

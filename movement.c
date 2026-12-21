@@ -2,6 +2,7 @@
 #include "board_state.h"
 #include "piece.h"
 #include <stdlib.h>
+#include <stdio.h>
 
 bool IsPawnMoveValid(Board *board , int from_row , int from_col , int to_row , int to_col){
 
@@ -156,6 +157,41 @@ bool IsQueenMoveValid(Board *board, int from_row, int from_col, int to_row, int 
     return false;
 }
 
+bool FindKing(Board *board , PieceColor color,int *king_row , int *king_col){   
+
+    for(int i = 0 ; i<BOARD_SIZE ; i++){
+        for(int j = 0 ; j<BOARD_SIZE ; j++){
+            if(board->squares[i][j].type == PIECE_KING && board->squares[i][j].color == color ){
+                *king_row = i;
+                *king_col = j;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+bool IsKingInCheck(Board *board, PieceColor color){
+    int king_row , king_col;
+
+    if (!FindKing(board, color, &king_row, &king_col)) return false;
+
+    PieceColor opponent = (color == PIECE_WHITE)? PIECE_BLACK : PIECE_WHITE;
+
+    for(int row  = 0 ; row<BOARD_SIZE ; row++){
+        for(int col = 0 ; col<BOARD_SIZE ; col++){
+
+            if(board->squares[row][col].color == opponent){
+                PieceType type = board->squares[row][col].type;
+
+                if(type == PIECE_ROOK){
+                    if(IsRookMoveValid(board, row, col, king_row, king_col)) return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
 bool IsMoveValid(Board *board , int from_row , int from_col , int to_row , int to_col){
 
 
@@ -165,14 +201,15 @@ bool IsMoveValid(Board *board , int from_row , int from_col , int to_row , int t
             to_row < 0 || to_col <0 || 
             to_row >= BOARD_SIZE || to_col >= BOARD_SIZE) return false;
     
+    /* prevent move piece from empty squares */
+    if(board->squares[from_row][from_col].type == PIECE_NONE) return false;
+
     /* Check turn movement must be done according to turn */
     if(board->squares[from_row][from_col].color != board->current_turn) return false;
     
     /* prevent vanishing piece when source and destination are same */
     if(from_row == to_row && from_col == to_col) return false ;
     
-    /* prevent move piece from empty squares */
-    if(board->squares[from_row][from_col].type == PIECE_NONE) return false;
 
     /* prevent capturing its own friendly piece */
     if(board->squares[from_row][from_col].color  == board->squares[to_row][to_col].color) 
@@ -206,7 +243,7 @@ bool IsMoveValid(Board *board , int from_row , int from_col , int to_row , int t
             return false;
     }
 
-    /* if we are trying to move QUEEN then call IsKingMoveValid func to check whether move is valid or not */
+    /* if we are trying to move QUEEN then call IsQueenMoveValid func to check whether move is valid or not */
     if (board->squares[from_row][from_col].type == PIECE_QUEEN){
         if(!IsQueenMoveValid(board,  from_row, from_col, to_row, to_col)) return false;
     }

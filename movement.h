@@ -3,7 +3,7 @@
 
 #include "board_state.h"
 
-
+bool IsKingInCheck(Board *board, PieceColor color);
 bool IsMoveValid(Board *board , int from_row , int from_col , int to_row , int to_col);
 bool IsPawnMoveValid(Board *board , int from_row , int from_col , int to_row , int to_col);
 

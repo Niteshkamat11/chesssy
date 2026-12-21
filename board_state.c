@@ -4,6 +4,7 @@
 #include  "board_state.h"
 #include "piece.h"
 #include "sound.h"
+#include "stdio.h"
 static const PieceType back_rank[BOARD_SIZE] = {
     PIECE_ROOK,
     PIECE_KNIGHT,
@@ -93,8 +94,13 @@ bool MovePiece(Board *board ,
     board->previous_move.from_col = from_col;
     board->previous_move.to_row = to_row;
     board->previous_move.to_col = to_col;
+
     //switch turn
     board->current_turn = (board->current_turn == PIECE_WHITE)? PIECE_BLACK : PIECE_WHITE;
+   // check if king is in check. if it is then playsound
+    if(IsKingInCheck(board, board->current_turn)){
+       PlayChessSound(sound , SOUND_CHECK);
+   }
     return true;
 
 }

@@ -10,9 +10,9 @@ on :  # when to run
 jobs:
   build: # name of job
     strategy:
-      fail-test: false #if one system fails , finish the others
+      fail-fast: false #if one system fails , finish the others
       matrix:
-        os:[ubuntu-latest , window-latest , macos-latest ]
+        os: [ ubuntu-latest , windows-latest , macos-latest ]
     runs-on: ${{matrix.os}} #becomes each system in turn
     steps:
       - uses: actions/checkout@v4 # copy chessy into it
@@ -24,7 +24,7 @@ jobs:
           sudo apt-get install -y ninja-build libgl1-mesa-dev libwayland-dev libxkbcommon-dev
 
       - name: Install Ninja on macos
-        if: runner.os = 'macOS'
+        if: runner.os == 'macOS'
         run: brew install ninja
 
       - name : Set up Microsoft compiler

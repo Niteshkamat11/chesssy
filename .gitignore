@@ -1,3 +1,4 @@
 chess
 .clangd
 raylib_cheatsheet.txt
+build/

@@ -85,6 +85,8 @@ static void DrawClock(
 int main(void)
 {
 
+    ChangeDirectory(GetApplicationDirectory());
+
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT | FLAG_WINDOW_HIGHDPI ); //this tells raylib that window we are about to create is resizeable
     InitWindow(1280, 800, "Chessy"); //this creates a intial window later we will calculate everything dynamically
     if (!IsWindowReady()) 
@@ -92,6 +94,7 @@ int main(void)
         TraceLog(LOG_ERROR, "Failed to initialize window");
         return 1;
     }
+    SetWindowMinSize(800, 600);
     ChessSound sound = {0};
     LoadChessSound(&sound);
     float dpi = GetWindowScaleDPI().x;
@@ -256,6 +259,7 @@ int main(void)
 
             }else{
                 if(mouse_to_board(GetMouseX() , GetMouseY() , board_x , board_y , square_size , &row , &column)){
+                    if(square_size <= 0 ) return false;
                     if(selected_row == -1)
                     {
                         if(board.squares[row][column].type != PIECE_NONE && board.squares[row][column].color == board.current_turn)

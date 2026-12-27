@@ -1,0 +1,25 @@
+# title in the Actions Tab
+name : Build 
+
+on :  # when to run
+  push :
+    branches: [ main ] # on every push to main
+  workflow_dispatch: #also adds a "Run workflow"
+
+
+jobs:
+  ubuntu: # name of job since we are going to build in ubuntu gave job name as "ubuntu"
+    runs-on: ubuntu-latest # ubuntu machine
+    steps:
+      - uses: actions/checkout@v4 # copy chessy into it
+
+      - name: Install libraries
+        run: | 
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgl1-mesa-dev libwayland-dev libxkbcommon-dev
+
+      - name: configure
+        run: cmake -B build -G Ninja
+
+      - name: compile
+        run: cmake --build build

@@ -8,15 +8,28 @@ on :  # when to run
 
 
 jobs:
-  ubuntu: # name of job since we are going to build in ubuntu gave job name as "ubuntu"
-    runs-on: ubuntu-latest # ubuntu machine
+  build: # name of job
+    strategy:
+      fail-test: false #if one system fails , finish the others
+      matrix:
+        os:[ubuntu-latest , window-latest , macos-latest ]
+    runs-on: ${{matrix.os}} #becomes each system in turn
     steps:
       - uses: actions/checkout@v4 # copy chessy into it
 
-      - name: Install libraries
+      - name: Install Linux libraries
+        if: runner.os == 'Linux' #only on linux
         run: | 
           sudo apt-get update
           sudo apt-get install -y ninja-build libgl1-mesa-dev libwayland-dev libxkbcommon-dev
+
+      - name: Install Ninja on macos
+        if: runner.os = 'macOS'
+        run: brew install ninja
+
+      - name : Set up Microsoft compiler
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
 
       - name: configure
         run: cmake -B build -G Ninja
@@ -25,14 +38,16 @@ jobs:
         run: cmake --build build
       
       - name: Package
+        shell: bash
         run: | 
           mkdir dist
-          cp build/chess THIRD_PARTY_LICENSES.md dist/ #program and licenses
+          cp build/chess* THIRD_PARTY_LICENSES.md dist/ # chess or chess.exe
           cp -r assets dist/
-          tar -czf chessy-linux.tar.gz -C dist . # pack into one file
+          tar -czf chessy-${{runner.os}}.tar.gz -C dist . # pack into one file
 
       - name: Upload
         uses: actions/upload-artifact@v4 #save it before the machine is deleted
         with:
-          name: chess-linux
-          path: chessy-linux.tar.gz
+          name: chess-${{runner.os}}
+          path: chessy-${{runner.os}}.tar.gz
+          if-no-files-found: error

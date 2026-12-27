@@ -17,6 +17,10 @@ if(UNIX AND NOT APPLE)
     set(GLFW_BUILD_X11 OFF CACHE BOOL "" FORCE)
 endif()
 
+# Windows: put the C runtime inside the exe
+set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)   # lets raylib follow this setting too
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 # download raylib , at the exact commit I use
 include(FetchContent)
 FetchContent_Declare(

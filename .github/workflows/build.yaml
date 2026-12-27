@@ -35,4 +35,4 @@ jobs:
         uses: actions/upload-artifact@v4 #save it before the machine is deleted
         with:
           name: chess-linux
-          path: chessy_linux.tar.gz
+          path: chessy-linux.tar.gz

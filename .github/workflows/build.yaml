@@ -21,7 +21,7 @@ jobs:
         if: runner.os == 'Linux' #only on linux
         run: | 
           sudo apt-get update
-          sudo apt-get install -y ninja-build libgl1-mesa-dev libwayland-dev libxkbcommon-dev
+          sudo apt-get install -y ninja-build libgl1-mesa-dev libwayland-dev libxkbcommon-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev
 
       - name: Install Ninja on macos
         if: runner.os == 'macOS'
@@ -32,10 +32,14 @@ jobs:
         uses: ilammy/msvc-dev-cmd@v1
 
       - name: configure
-        run: cmake -B build -G Ninja
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 
       - name: compile
         run: cmake --build build
+
+      - name: Check Windows DLLs
+        if: runner.os == 'Windows'
+        run: dumpbin /dependents build/chess.exe
       
       - name: Package
         shell: bash

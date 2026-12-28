@@ -1,4 +1,9 @@
+#version of cmake
 cmake_minimum_required(VERSION 3.16)
+
+#macOS only , ignored elsewhere
+set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")   # Intel and Apple Silicon
+set(CMAKE_OSX_DEPLOYMENT_TARGET "10.15" CACHE STRING "")      # allow older macOS
 
 #project name, written in C
 project(chessy C)
@@ -14,7 +19,7 @@ set(CMAKE_C_STANDARD 99)
 # linux and wayland only
 if(UNIX AND NOT APPLE)
     set(GLFW_BUILD_WAYLAND ON CACHE BOOL "" FORCE)
-    set(GLFW_BUILD_X11 OFF CACHE BOOL "" FORCE)
+    #set(GLFW_BUILD_X11 OFF CACHE BOOL "" FORCE)
 endif()
 
 # Windows: put the C runtime inside the exe

@@ -147,10 +147,12 @@ int main(void)
     Board board = {0};
     StartingPosition(&board);
     board.promotion.Active = false;
-    ThemeType selected_theme = THEME_WHEAT; 
+    ThemeType selected_theme = THEME_CLASSIC; 
     BoardTheme current_theme = GetTheme(selected_theme);
     ChessTimer timer;
     Timer_Init(&timer, 10 * 60);
+
+    bool dragging = false;
     while (!WindowShouldClose()) {
 
         float dpi = 1.0f; //how big to draw things
@@ -289,6 +291,7 @@ int main(void)
 
                             selected_row = row;
                             selected_column = column;
+                            dragging = true;
                         }
                     } 
                     else
@@ -303,9 +306,22 @@ int main(void)
                         if(board.squares[row][column].type != PIECE_NONE && board.squares[row][column].color == board.current_turn){
                             selected_row = row;
                             selected_column = column;
+                            dragging = true;
                         }
                     }
                 }   
+            }
+        }
+
+        if (dragging && IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+            dragging = false;
+            int row, column;
+            if (timer.running && selected_row != -1 &&
+                    mouse_to_board(GetMouseX(), GetMouseY(), board_x, board_y, square_size, &row, &column) &&
+                    MovePiece(&board, selected_row, selected_column, row, column, &sound, PIECE_NONE))
+            {
+                selected_row = -1;
+                selected_column = -1;
             }
         }
 
@@ -346,7 +362,15 @@ int main(void)
         DrawClock(PlayerBar, clock_font, clock_size, dpi,timer.black_time,PIECE_BLACK, board.current_turn );
         DrawClock(BottomPlayerBar, clock_font, clock_size,dpi, timer.white_time,PIECE_WHITE, board.current_turn );
 
-        DrawBoard(&board,board_x , board_y , square_size , selected_row , selected_column,&textures,&current_theme); //calling fxn for drawing chess board
+        DrawBoard(&board,board_x , board_y , square_size , selected_row , selected_column,&textures,&current_theme , dragging); //calling fxn for drawing chess board
+        if (dragging && selected_row != -1) {
+            Texture2D t = GetPieceTexture(board.squares[selected_row][selected_column], &textures);
+            Vector2 m = GetMousePosition();
+            DrawTexturePro(t,
+                    (Rectangle){0, 0, t.width, t.height},
+                    (Rectangle){m.x - square_size / 2.0f, m.y - square_size / 2.0f, square_size, square_size},
+                    (Vector2){0, 0}, 0.0f, WHITE);
+        }
         if (board.promotion.Active) {
 
             int promotion_col = board.promotion.to_col;

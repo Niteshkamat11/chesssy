@@ -6,7 +6,6 @@
 
 bool IsPawnMoveValid(Board *board , int from_row , int from_col , int to_row , int to_col){
 
-        
     /* storing color of pawn in a enum variable */
     PieceColor color = board->squares[from_row][from_col].color;
 
@@ -59,7 +58,6 @@ bool IsPawnMoveValid(Board *board , int from_row , int from_col , int to_row , i
 
     return false;
 
-    //pawn promotion
 }
 
 
@@ -170,6 +168,19 @@ bool FindKing(Board *board , PieceColor color,int *king_row , int *king_col){
     }
     return false;
 }
+
+bool IsPawnAttackingSquare(Board *board,
+                           int from_row, int from_col,
+                           int to_row, int to_col)
+{
+    PieceColor color = board->squares[from_row][from_col].color;
+
+    int direction = (color == PIECE_WHITE) ? -1 : 1;
+
+    return (to_row == from_row + direction &&
+            (to_col == from_col - 1 || to_col == from_col + 1));
+}
+
 bool IsKingInCheck(Board *board, PieceColor color){
     int king_row , king_col;
 
@@ -185,6 +196,14 @@ bool IsKingInCheck(Board *board, PieceColor color){
 
                 if(type == PIECE_ROOK){
                     if(IsRookMoveValid(board, row, col, king_row, king_col)) return true;
+                }else if(type == PIECE_BISHOP){
+                    if(IsBishopMoveValid(board, row, col, king_row, king_col)) return true;
+                }else if(type == PIECE_QUEEN){
+                    if(IsQueenMoveValid(board, row, col, king_row, king_col)) return true;
+                }else if(type == PIECE_KNIGHT){
+                    if(IsKnightMoveValid(board, row, col, king_row, king_col)) return true;
+                }else if(type == PIECE_PAWN){
+                    if(IsPawnAttackingSquare(board, row, col, king_row, king_col)) return true;
                 }
             }
         }
@@ -214,6 +233,9 @@ bool IsMoveValid(Board *board , int from_row , int from_col , int to_row , int t
     /* prevent capturing its own friendly piece */
     if(board->squares[from_row][from_col].color  == board->squares[to_row][to_col].color) 
         return false;
+
+    /* prevent capturing king */
+    if(board->squares[to_row][to_col].type == PIECE_KING) return false;
 
     /* if we are trying to move pawn then call this function below whether movement is valid or not */
     if(board->squares[from_row][from_col].type == PIECE_PAWN){

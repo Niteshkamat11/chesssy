@@ -7,6 +7,7 @@
 #include "piece_set.h"
 #include "timer.h"
 #include "sound.h"
+#include <math.h>
 
 #define BACKGROUND_COLOR (Color){ 18  , 25, 36 , 255} // dark blue-charcoal
 #define PLAYER_PANEL (Color){43, 57, 74, 255} // muted slae grey ches
@@ -36,16 +37,18 @@ static void UnloadPieceTextures(PieceTextures *textures)
 static void DrawClock(
     Rectangle bar,
     Font font,
+    int font_px,
+    float dpi,
     float seconds,
     PieceColor player_color,
     PieceColor current_turn
 )
 {
     Rectangle box = {
-        bar.x + bar.width - 105,
-        bar.y + 8,
-        95,
-        bar.height - 16
+        bar.x + bar.width - roundf(105 * dpi),
+        bar.y + roundf(8 * dpi),
+        roundf(95 * dpi),
+        bar.height - roundf(16 * dpi)
     };
 
     bool active = (player_color == current_turn);
@@ -66,40 +69,49 @@ static void DrawClock(
     char buf[16];
     Timer_Format(seconds, buf, sizeof(buf));
 
-    float size = 24;
+    float size = (float)font_px;
     Vector2 text = MeasureTextEx(font, buf, size, 0);
 
     DrawTextEx(
         font,
         buf,
         (Vector2){
-            box.x + (box.width - text.x) / 2,
-            box.y + (box.height - text.y) / 2
+            roundf(box.x + (box.width - text.x) / 2),
+            roundf(box.y + (box.height - text.y) / 2)
         },
         size,
         0,
         text_color
     );
 }
+// from GLFW, which is already inside raylib
+typedef struct GLFWwindow GLFWwindow;
+GLFWwindow *glfwGetCurrentContext(void);
+void glfwGetWindowSize(GLFWwindow *window, int *width, int *height);
+void glfwGetWindowContentScale(GLFWwindow *window, float *x, float *y);
 
 int main(void)
 {
 
     ChangeDirectory(GetApplicationDirectory());
 
-    SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT | FLAG_WINDOW_HIGHDPI ); //this tells raylib that window we are about to create is resizeable
+    unsigned int flags = (FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT); //this tells raylib that window we are about to create is resizeable
+#ifdef __APPLE__
+    flags |= FLAG_WINDOW_HIGHDPI;
+#endif
+    SetConfigFlags(flags);
     InitWindow(1280, 800, "Chessy"); //this creates a intial window later we will calculate everything dynamically
     if (!IsWindowReady()) 
     {
         TraceLog(LOG_ERROR, "Failed to initialize window");
         return 1;
     }
-    SetWindowMinSize(800, 600);
+
+    SetWindowMinSize(800 , 600 );
     ChessSound sound = {0};
     LoadChessSound(&sound);
-    float dpi = GetWindowScaleDPI().x;
-    TraceLog(LOG_INFO, "DPI: %.2f", dpi);
-    PieceSetType selected_pieces = PIECES_CBURNETT;
+
+    PieceSetType selected_pieces = PIECES_STAUNTY;
     PieceTextures textures = LoadPieceSet(selected_pieces);
 
     if (
@@ -119,69 +131,72 @@ int main(void)
         )
     {
         TraceLog(LOG_ERROR, "Failed to load one or more piece textures");
+        UnloadChessSound(&sound);
         UnloadPieceTextures(&textures);
         CloseWindow();
         return 1;
     }
 
-    int name_size = 22;
-    int rating_size = 16;
-
-    Font name_font = LoadFontEx(
-            "assets/fonts/Nunito-Medium.ttf",
-            name_size *dpi,
-            0,
-            0
-    );
-
-    Font rating_font = LoadFontEx(
-            "assets/fonts/Nunito-Medium.ttf",
-            rating_size * dpi,
-            0,
-            0
-    );
-
-    int clock_size = 24;
-    Font clock_font = LoadFontEx(
-            "assets/fonts/Nunito-Medium.ttf",
-            clock_size * dpi,
-            0,
-            0
-    );
-
-    if(!IsFontValid(name_font) || !IsFontValid(rating_font) || !IsFontValid(clock_font)){
-        TraceLog(LOG_ERROR, "Failed to load one or more font");
-        UnloadFont(name_font);
-        UnloadFont(rating_font);
-        UnloadFont(clock_font);
-        UnloadPieceTextures(&textures);
-        CloseWindow();
-        return 1;
-    }
-
-    SetTextureFilter(name_font.texture, TEXTURE_FILTER_BILINEAR);
-    SetTextureFilter(rating_font.texture, TEXTURE_FILTER_BILINEAR);
-    SetTextureFilter(clock_font.texture, TEXTURE_FILTER_BILINEAR);
-    int margin = 24 ;
-    int sidebar_width = 280 ;
-    int layout_gap = 20 ;
-    int padding = 5 ; // inner space between container and board 
-    int player_bar_height = 56 ; //height of panel
-    int panel_board_gap = 12 ;
-
-
+    Font name_font = {0}, rating_font = {0}, clock_font = {0};
+    float loaded = 0.0f;
     SetTargetFPS(120); //setting fps = 60
     int selected_row = -1;
     int selected_column = -1;
 
     SetWindowFocused(); //this ensure window can be focused 
-    Board board;
+    Board board = {0};
     StartingPosition(&board);
-    ThemeType selected_theme = THEME_CHESSY; 
+    board.promotion.Active = false;
+    ThemeType selected_theme = THEME_CLASSIC; 
     BoardTheme current_theme = GetTheme(selected_theme);
     ChessTimer timer;
     Timer_Init(&timer, 10 * 60);
     while (!WindowShouldClose()) {
+
+        float dpi = 1.0f; //how big to draw things
+        float res = 1.0f; //extra pixels behind each unit (Mac)
+
+#ifdef __APPLE__
+        res = (float)GetRenderWidth() / GetScreenWidth();
+#else
+        int win_w = 0, win_h = 0;
+        float scale_y = 1.0f;
+        GLFWwindow *window = glfwGetCurrentContext();
+        glfwGetWindowSize(window, &win_w, &win_h);
+        glfwGetWindowContentScale(window, &dpi, &scale_y);
+        if (win_w > 0 && win_h > 0) {
+            SetMouseScale((float)GetRenderWidth() / win_w,
+                    (float)GetRenderHeight() / win_h);
+        }
+#endif
+
+        int name_size = (int)roundf(22 * dpi);
+        int rating_size = (int)roundf(16 *dpi);
+        int clock_size =(int)roundf(24 * dpi);
+
+        if(loaded != dpi * res){
+            if(loaded > 0){
+                UnloadFont(name_font);
+                UnloadFont(rating_font);
+                UnloadFont(clock_font);
+
+            }
+            loaded = dpi * res;
+            const char *path = "assets/fonts/Nunito-Medium.ttf";
+            name_font   = LoadFontEx(path, (int)roundf(22 * loaded), 0, 0);
+            rating_font = LoadFontEx(path, (int)roundf(16 * loaded), 0, 0);
+            clock_font  = LoadFontEx(path, (int)roundf(24 * loaded), 0, 0);
+            SetTextureFilter(name_font.texture, TEXTURE_FILTER_BILINEAR);
+            SetTextureFilter(rating_font.texture, TEXTURE_FILTER_BILINEAR);
+            SetTextureFilter(clock_font.texture, TEXTURE_FILTER_BILINEAR);
+        }
+        int margin = (int)roundf(24 * dpi) ;
+        int sidebar_width = (int)roundf(280 * dpi) ;
+        int layout_gap = (int)roundf(20 * dpi) ;
+        int padding = (int)roundf(5 * dpi) ; // inner space between container and board 
+        int player_bar_height = (int)roundf(56 * dpi) ; //height of panel
+        int panel_board_gap = (int)roundf(12 * dpi) ;
+
 
         //timer
         Timer_Update(&timer, board.current_turn, GetFrameTime());
@@ -195,7 +210,15 @@ int main(void)
         int max_board_height = available_height - (2 * padding) - (2 * player_bar_height) - (2*panel_board_gap); //leaving space for panel and padding
         int board_pixels = max_board_width < max_board_height ? max_board_width : max_board_height;
         board_pixels = board_pixels >= 0? board_pixels : 0;
+        
         int square_size = board_pixels/BOARD_SIZE;
+        if (square_size <= 0) {
+            BeginDrawing();
+            ClearBackground(BACKGROUND_COLOR);
+            EndDrawing();
+            continue;
+        }
+
         int container_height = board_pixels +( 2 * player_bar_height) + (2 *padding)+(2*panel_board_gap);
         int container_width = board_pixels  + (2 *padding);
         int container_x = margin;
@@ -259,7 +282,6 @@ int main(void)
 
             }else{
                 if(mouse_to_board(GetMouseX() , GetMouseY() , board_x , board_y , square_size , &row , &column)){
-                    if(square_size <= 0 ) return false;
                     if(selected_row == -1)
                     {
                         if(board.squares[row][column].type != PIECE_NONE && board.squares[row][column].color == board.current_turn)
@@ -312,17 +334,17 @@ int main(void)
         DrawRectangleRounded(BottomPlayerBar, 0.2, 8, PLAYER_PANEL);
         DrawRectangleRounded(PlayerBar, 0.2, 8, PLAYER_PANEL);
 
-        DrawCircle(PlayerBar.x + 30 ,PlayerBar.y + player_bar_height / 2,18 ,(Color){83, 106, 130, 255});
-        DrawCircle(BottomPlayerBar.x + 30 ,BottomPlayerBar.y + player_bar_height / 2,18 ,(Color){83, 106, 130, 255});
+        DrawCircle(PlayerBar.x + (int)roundf(30 *dpi) ,PlayerBar.y + player_bar_height / 2,(int)roundf(18 *dpi) ,(Color){83, 106, 130, 255});
+        DrawCircle(BottomPlayerBar.x + (int)roundf(30 * dpi) ,BottomPlayerBar.y + player_bar_height / 2,(int)roundf(18 * dpi) ,(Color){83, 106, 130, 255});
 
-        DrawTextEx(name_font,"Opponent",(Vector2){PlayerBar.x + 56 , PlayerBar.y + 5 },name_size,0,  TEXT_COLOR);
-        DrawTextEx(rating_font,"1200 ELO",(Vector2){PlayerBar.x + 56 ,PlayerBar.y + 30 },rating_size,0,SECONDARY_TEXT);
+        DrawTextEx(name_font,"Opponent",(Vector2){PlayerBar.x + (int)roundf(56 * dpi) , PlayerBar.y + (int)roundf(5 * dpi) },name_size,0,  TEXT_COLOR);
+        DrawTextEx(rating_font,"1200 ELO",(Vector2){PlayerBar.x + (int)roundf(56 * dpi) ,PlayerBar.y + (int)roundf(30 * dpi) },rating_size,0,SECONDARY_TEXT);
 
-        DrawTextEx(name_font,"you",(Vector2){ BottomPlayerBar.x + 56  , BottomPlayerBar.y + 5}, name_size ,0, TEXT_COLOR);
-        DrawTextEx(rating_font,"1200 ELO",(Vector2){BottomPlayerBar.x + 56 , BottomPlayerBar.y + 30 },rating_size,0,SECONDARY_TEXT);
+        DrawTextEx(name_font,"you",(Vector2){ BottomPlayerBar.x + (int)roundf(56 * dpi)  , BottomPlayerBar.y + (int)roundf(5 * dpi)}, name_size ,0, TEXT_COLOR);
+        DrawTextEx(rating_font,"1200 ELO",(Vector2){BottomPlayerBar.x + (int)roundf(56 * dpi) , BottomPlayerBar.y + (int)roundf(30 * dpi) },rating_size,0,SECONDARY_TEXT);
         
-        DrawClock(PlayerBar, clock_font, timer.black_time,PIECE_BLACK, board.current_turn );
-        DrawClock(BottomPlayerBar, clock_font, timer.white_time,PIECE_WHITE, board.current_turn );
+        DrawClock(PlayerBar, clock_font, clock_size, dpi,timer.black_time,PIECE_BLACK, board.current_turn );
+        DrawClock(BottomPlayerBar, clock_font, clock_size,dpi, timer.white_time,PIECE_WHITE, board.current_turn );
 
         DrawBoard(&board,board_x , board_y , square_size , selected_row , selected_column,&textures,&current_theme); //calling fxn for drawing chess board
         if (board.promotion.Active) {
@@ -339,12 +361,12 @@ int main(void)
             
             /* Drawing shadow so that promotion squares look little bit elevated */
             int shadow_start_row = white_promotion ? 0 : 4;
-            float shadow_x = (promotion_col == 7) ? panel_x -4 : panel_x + 4;
+            float shadow_x = (promotion_col == 7) ? panel_x -(int)roundf(4 * dpi) : panel_x + (int)roundf(4 * dpi);
             DrawRectangle(
                     shadow_x,
-                    board_y + shadow_start_row * square_size + 4,
+                    board_y + shadow_start_row * square_size + (int)roundf(4 * dpi),
                     option_size,
-                    square_size * 4,
+                    square_size * 4 ,
                     (Color){0, 0, 0, 90}
                     );
 

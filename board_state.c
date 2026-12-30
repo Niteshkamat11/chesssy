@@ -58,19 +58,28 @@ static bool WouldLeaveKingInCheck(Board *board ,
     test.squares[from_row][from_col].color = COLOR_NONE;
 
     return IsKingInCheck(&test , moving_piece.color);
-
-
 }
+bool IsMoveLegal(Board *board,
+        int from_row, int from_col,
+        int to_row, int to_col)
+{
+    if (!IsMoveValid(board,
+                from_row, from_col,
+                to_row, to_col))
+        return false;
 
+    if (WouldLeaveKingInCheck(board,
+                from_row, from_col,
+                to_row, to_col))
+        return false;
+
+    return true;
+}
 bool MovePiece(Board *board ,
         int from_row , int from_col ,
         int to_row , int to_col, ChessSound *sound , PieceType promotion_type)
 {
-
-    if(!IsMoveValid(board , from_row , from_col , to_row , to_col)) return false;
-
-    if(WouldLeaveKingInCheck(board, from_row, from_col, to_row, to_col)) return false;
-
+    if (!IsMoveLegal(board, from_row, from_col, to_row, to_col)) return false;
 
     Piece moving_piece = board->squares[from_row][from_col];
     if (board->promotion.Active) {

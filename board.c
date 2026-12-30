@@ -1,9 +1,5 @@
 #include "board.h"
-
-// #define LIGHT_SQUARE (Color){220 , 229 , 237 , 255} //light grey box color
-// #define DARK_SQUARE (Color){ 125 , 155 , 178 , 255} //muted steel blue clor 
-// #define BOARD_SELECTION (Color){120, 197, 176, 150}
-
+#include "board_state.h"
 
 Texture2D GetPieceTexture(Piece piece, PieceTextures *textures)
 {
@@ -73,6 +69,40 @@ void DrawBoard(Board *board,
             {
                 DrawRectangle(board_x , board_y , square_size , square_size , theme->selection);
             }
+
+            if (selected_row != -1 && selected_column != -1) {
+                if (IsMoveLegal(board,selected_row, selected_column,row, col)) {
+                    Piece destination = board->squares[row][col];
+
+                    float center_x = board_x + square_size / 2.0f;
+                    float center_y = board_y + square_size / 2.0f;
+
+                    if (destination.type == PIECE_NONE) {
+                        // Legal empty square: draw a dot
+                        DrawCircle(
+                                center_x,
+                                center_y,
+                                square_size * 0.13f,
+                                (Color){30, 30, 30, 100}
+                                );
+                    } else {
+                        // Legal capture: draw a ring
+                        BeginScissorMode(board_x, board_y, square_size, square_size);   // draw only inside this square
+                        DrawRing(
+                                (Vector2){center_x, center_y},
+                                square_size * 0.56f,    // hole size
+                                square_size * 0.75f,    // outer edge, past the corners
+                                0, 360,                 // full circle
+                                64,                     // smoothness
+                                (Color){100, 130, 65, 150}
+                                );
+                        EndScissorMode();
+                                          
+                    }
+                }
+            }
+
+
 
             Piece piece = board->squares[row][col];
 

@@ -147,7 +147,7 @@ int main(void)
     Board board = {0};
     StartingPosition(&board);
     board.promotion.Active = false;
-    ThemeType selected_theme = THEME_CLASSIC; 
+    ThemeType selected_theme = THEME_WHEAT; 
     BoardTheme current_theme = GetTheme(selected_theme);
     ChessTimer timer;
     Timer_Init(&timer, 10 * 60);

@@ -18,13 +18,13 @@ typedef enum {
     THEME_CORAL,
     THEME_MINT,
     THEME_DUSK,
-    THEME_MARINE,
-    THEME_WHEAT,
     THEME_EMERALD,
-    THEME_TEAL,
     THEME_SANDCASTLE,
     THEME_WALNUT,
     THEME_CHARCOAL,
+    THEME_SAGE,
+    THEME_COCOA,
+    THEME_STONE,
     THEME_COUNT //for total theme count
 
 } ThemeType;

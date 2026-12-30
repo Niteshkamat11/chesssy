@@ -26,7 +26,7 @@ bool IsPawnMoveValid(Board *board , int from_row , int from_col , int to_row , i
     } 
     
     /* for two square up pawn move validation  */
-    if(from_row == start_row && row_diff == 2 * direction) {
+    if(from_row == start_row && row_diff == 2 * direction && from_col == to_col) {
          
         /* pawn can only move to destination square if it is empty . so if it is not then move is invalid */
         if(board->squares[to_row][to_col].type != PIECE_NONE) return false;
@@ -204,6 +204,8 @@ bool IsKingInCheck(Board *board, PieceColor color){
                     if(IsKnightMoveValid(board, row, col, king_row, king_col)) return true;
                 }else if(type == PIECE_PAWN){
                     if(IsPawnAttackingSquare(board, row, col, king_row, king_col)) return true;
+                }else if(type ==  PIECE_KING){
+                    if(abs(row - king_row) <=1 && abs(col - king_col) <=1) return true;
                 }
             }
         }

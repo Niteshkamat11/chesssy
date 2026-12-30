@@ -70,19 +70,6 @@ BoardTheme GetTheme(ThemeType type)
                 .selection    = (Color){246, 214, 110, 150}
             };
  
-        case THEME_MARINE:
-            return (BoardTheme){
-                .light_square = (Color){157, 172, 255, 255},
-                .dark_square  = (Color){111, 115, 210, 255},
-                .selection    = (Color){246, 214, 110, 150}
-            };
- 
-        case THEME_WHEAT:
-            return (BoardTheme){
-                .light_square = (Color){234, 240, 206, 255},
-                .dark_square  = (Color){187, 190, 100, 255},
-                .selection    = (Color){90, 160, 200, 150}
-            };
  
         case THEME_EMERALD:
             return (BoardTheme){
@@ -91,12 +78,6 @@ BoardTheme GetTheme(ThemeType type)
                 .selection    = (Color){255, 170, 60, 150}
             };
  
-        case THEME_TEAL:
-            return (BoardTheme){
-                .light_square = (Color){177, 228, 185, 255},
-                .dark_square  = (Color){112, 162, 163, 255},
-                .selection    = (Color){255, 170, 60, 150}
-            };
  
         case THEME_SANDCASTLE:
             return (BoardTheme){
@@ -117,6 +98,27 @@ BoardTheme GetTheme(ThemeType type)
                 .light_square = (Color){176, 176, 180, 255},
                 .dark_square  = (Color){68, 68, 72, 255},
                 .selection    = (Color){255, 170, 60, 150}
+            };
+
+        case THEME_SAGE:      // calm grey-green
+            return (BoardTheme){
+                .light_square = (Color){232, 234, 218, 255},
+                .dark_square  = (Color){134, 157, 126, 255},
+                .selection    = (Color){246, 214, 110, 150}
+            };
+
+        case THEME_STONE:     // warm neutral grey
+            return (BoardTheme){
+                .light_square = (Color){230, 226, 218, 255},
+                .dark_square  = (Color){148, 138, 128, 255},
+                .selection    = (Color){246, 214, 110, 150}
+            };
+
+        case THEME_COCOA:     // softer than your walnut
+            return (BoardTheme){
+                .light_square = (Color){236, 216, 188, 255},
+                .dark_square  = (Color){158, 116, 90, 255},
+                .selection    = (Color){246, 224, 110, 150}
             };
 
         default:

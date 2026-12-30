@@ -1,10 +1,6 @@
 #include "board.h"
-
-// #define LIGHT_SQUARE (Color){220 , 229 , 237 , 255} //light grey box color
-// #define DARK_SQUARE (Color){ 125 , 155 , 178 , 255} //muted steel blue clor 
-// #define BOARD_SELECTION (Color){120, 197, 176, 150}
-
-
+#include "board_state.h"
+#include "movement.h"
 Texture2D GetPieceTexture(Piece piece, PieceTextures *textures)
 {
     switch(piece.type)
@@ -45,10 +41,18 @@ void DrawBoard(Board *board,
         int square_size , 
         int selected_row , int selected_column ,
         PieceTextures *textures,
-        const BoardTheme *theme
+        const BoardTheme *theme,
+        bool dragging
         )
 {
     int start_x = board_x;
+
+    int king_row = -1;
+    int king_col = -1;
+
+    bool king_in_check = IsKingInCheck(board, board->current_turn);
+
+    if(king_in_check) FindKing(board, board->current_turn, &king_row, &king_col);
 
     //creating array for rank for labeling the square
     const char ranks[] = "87654321";
@@ -68,15 +72,64 @@ void DrawBoard(Board *board,
                 char rank[] = {ranks[row], '\0'};
                 DrawText(rank, board_x + 3, board_y +2, 10, BLACK); //drawtext
             }
-
+            if(king_in_check && row == king_row && col == king_col){
+                BeginScissorMode(board_x, board_y, square_size, square_size);   // draw only inside this square
+                DrawCircleGradient(
+                        (Vector2){
+                        board_x + square_size / 2.0f,
+                        board_y + square_size / 2.0f,
+                        },
+                        square_size * 0.72f,
+                        (Color){220, 25, 25, 250},
+                        (Color){220, 25, 25, 0}
+                        );
+                EndScissorMode();
+            }
+           
             if( row == selected_row && col == selected_column)
             {
                 DrawRectangle(board_x , board_y , square_size , square_size , theme->selection);
             }
 
+            if (selected_row != -1 && selected_column != -1) {
+                if (IsMoveLegal(board,selected_row, selected_column,row, col)) {
+                    Piece destination = board->squares[row][col];
+
+                    float center_x = board_x + square_size / 2.0f;
+                    float center_y = board_y + square_size / 2.0f;
+
+                    if (destination.type == PIECE_NONE) {
+                        // Legal empty square: draw a dot
+                        DrawCircle(
+                                center_x,
+                                center_y,
+                                square_size * 0.13f,
+                                (Color){30, 30, 30, 100}
+                                );
+                    } else {
+                        // Legal capture: draw a ring
+                        BeginScissorMode(board_x, board_y, square_size, square_size);   // draw only inside this square
+                        DrawRing(
+                                (Vector2){center_x, center_y},
+                                square_size * 0.56f,    // hole size
+                                square_size * 0.75f,    // outer edge, past the corners
+                                0, 360,                 // full circle
+                                64,                     // smoothness
+                                (Color){100, 130, 65, 150}
+                                );
+                        EndScissorMode();
+                                          
+                    }
+                }
+            }
+
+
+
             Piece piece = board->squares[row][col];
 
-            if(piece.type != PIECE_NONE )
+            bool held = dragging && row == selected_row && col == selected_column;
+
+            if(piece.type != PIECE_NONE && !held )
             {
                 Texture2D current_texture = GetPieceTexture(piece,textures);
                 if(current_texture.id != 0){

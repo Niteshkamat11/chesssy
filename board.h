@@ -30,7 +30,8 @@ void DrawBoard(
         int selected_row,
         int selected_column,
         PieceTextures *textures,
-        const BoardTheme *theme
+        const BoardTheme *theme,
+        bool dragging
 );
 #endif
 

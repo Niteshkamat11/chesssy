@@ -30,12 +30,56 @@ void InitializeBoard(Board *board)
     board->current_turn = PIECE_WHITE;
 }
 
+
+static bool WouldLeaveKingInCheck(Board *board , 
+        int from_row , int from_col ,
+        int to_row , int to_col)
+{
+    Board test = *board;
+    Piece moving_piece = test.squares[from_row][from_col];
+
+    /* Handle en passant capture */
+    if(moving_piece.type == PIECE_PAWN &&
+            from_col != to_col &&
+            test.squares[to_row][to_col].type == PIECE_NONE)
+    {
+        int capture_row = test.previous_move.to_row;
+        int capture_col = test.previous_move.to_col;
+
+        test.squares[capture_row][capture_col].type = PIECE_NONE;
+        test.squares[capture_row][capture_col].color = COLOR_NONE;
+    }
+
+    /* Apply move temporarily */
+
+    test.squares[to_row][to_col] = moving_piece;
+
+    test.squares[from_row][from_col].type= PIECE_NONE;
+    test.squares[from_row][from_col].color = COLOR_NONE;
+
+    return IsKingInCheck(&test , moving_piece.color);
+}
+bool IsMoveLegal(Board *board,
+        int from_row, int from_col,
+        int to_row, int to_col)
+{
+    if (!IsMoveValid(board,
+                from_row, from_col,
+                to_row, to_col))
+        return false;
+
+    if (WouldLeaveKingInCheck(board,
+                from_row, from_col,
+                to_row, to_col))
+        return false;
+
+    return true;
+}
 bool MovePiece(Board *board ,
         int from_row , int from_col ,
         int to_row , int to_col, ChessSound *sound , PieceType promotion_type)
 {
-    if(!IsMoveValid(board , from_row , from_col , to_row , to_col)) return false;
-
+    if (!IsMoveLegal(board, from_row, from_col, to_row, to_col)) return false;
 
     Piece moving_piece = board->squares[from_row][from_col];
     if (board->promotion.Active) {
@@ -74,15 +118,6 @@ bool MovePiece(Board *board ,
     board->squares[to_row][to_col] = moving_piece;
     board->promotion.Active = false;
 
-    //Play sound accordingly
-    if(is_promotion){
-        PlayChessSound(sound , SOUND_PROMOTION); 
-    }else if(iscapture){
-        PlayChessSound(sound , SOUND_CAPTURE);
-    }else{
-        PlayChessSound(sound , SOUND_MOVE);
-    }
-
 
     //remove the source
     board->squares[from_row][from_col].type =PIECE_NONE;
@@ -98,9 +133,19 @@ bool MovePiece(Board *board ,
     //switch turn
     board->current_turn = (board->current_turn == PIECE_WHITE)? PIECE_BLACK : PIECE_WHITE;
    // check if king is in check. if it is then playsound
-    if(IsKingInCheck(board, board->current_turn)){
-       PlayChessSound(sound , SOUND_CHECK);
-   }
+    bool is_check = IsKingInCheck(board, board->current_turn);
+
+    //playsound according to priority
+    if(is_check){
+        PlayChessSound(sound , SOUND_CHECK);
+    }else if(is_promotion){
+        PlayChessSound(sound , SOUND_PROMOTION); 
+    }else if(iscapture){
+         PlayChessSound(sound , SOUND_CAPTURE);
+    }else{
+        PlayChessSound(sound , SOUND_MOVE);
+    }
+
     return true;
 
 }

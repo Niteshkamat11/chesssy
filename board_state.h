@@ -32,5 +32,5 @@ typedef struct{
 void InitializeBoard(Board *board);
 bool MovePiece(Board *board , int from_row , int from_col , int to_row , int to_col , ChessSound *sound , PieceType promotion_type);
 void StartingPosition(Board *board);
-
+bool IsMoveLegal(Board *board,int from_row, int from_col,int to_row, int to_col);
 #endif

@@ -164,9 +164,9 @@ int main(int argc , char * argv[])
         float dpi = 1.0f; //how big to draw things
         float res = 1.0f; //extra pixels behind each unit (Mac)
 
-#ifdef __APPLE__
+#if defined(__APPLE__)
         res = (float)GetRenderWidth() / GetScreenWidth();
-#else
+#elif !defined(__ANDROID__)
         int win_w = 0, win_h = 0;
         float scale_y = 1.0f;
         GLFWwindow *window = glfwGetCurrentContext();

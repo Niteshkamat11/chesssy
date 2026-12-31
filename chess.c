@@ -92,8 +92,10 @@ GLFWwindow *glfwGetCurrentContext(void);
 void glfwGetWindowSize(GLFWwindow *window, int *width, int *height);
 void glfwGetWindowContentScale(GLFWwindow *window, float *x, float *y);
 
-int main(void)
+int main(int argc , char * argv[])
 {
+    (void)argc;
+    (void)argv;
 
     ChangeDirectory(GetApplicationDirectory());
 

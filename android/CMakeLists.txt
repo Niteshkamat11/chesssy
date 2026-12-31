@@ -41,4 +41,6 @@ target_compile_options(main PRIVATE
 
 target_link_libraries(main PRIVATE raylib)
 
-
+target_link_options(main PRIVATE
+    "-Wl,-u,ANativeActivity_onCreate"
+)

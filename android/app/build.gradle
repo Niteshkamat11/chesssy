@@ -26,10 +26,11 @@ android {
 
     sourceSets {
         main {
-            assets.srcDirs = ['../../']
-            assets.include 'assets/**'
+            assets.srcDir "$buildDir/generated/chessyAssets"
         }
     }
+
+
 
     externalNativeBuild {
         cmake {
@@ -37,4 +38,12 @@ android {
             version '3.22.1'
         }
     }
+}
+tasks.register('copyChessyAssets', Sync) {
+    from('../../assets')
+    into("$buildDir/generated/chessyAssets/assets")
+}
+
+tasks.named('preBuild').configure {
+    dependsOn('copyChessyAssets')
 }

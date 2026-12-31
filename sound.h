@@ -7,7 +7,7 @@ typedef enum{
     SOUND_CHECK,
     SOUND_CHECKMATE,
     SOUND_PROMOTION,
-    // SOUND_ILLMOVE,
+    SOUND_ILLMOVE,
     SOUND_CASTLING
 }SoundType;
 
@@ -18,7 +18,7 @@ typedef struct{
     Sound check;
     Sound checkmate;
     Sound promotion;
-    // Sound illmove;
+    Sound illmove;
     Sound castling;
 }ChessSound;
 

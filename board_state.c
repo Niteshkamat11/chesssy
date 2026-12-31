@@ -5,6 +5,7 @@
 #include "piece.h"
 #include "sound.h"
 #include "stdio.h"
+#include "stdlib.h"
 static const PieceType back_rank[BOARD_SIZE] = {
     PIECE_ROOK,
     PIECE_KNIGHT,
@@ -15,10 +16,16 @@ static const PieceType back_rank[BOARD_SIZE] = {
     PIECE_KNIGHT,
     PIECE_ROOK
 };
-
+/* initally make every square 0 since PIECE_NONE is itself 0 as it is enum */
 void InitializeBoard(Board *board)
 {
-    board->promotion.Active = false; 
+    board->previous_move = (PreviousMove){0};
+    board->promotion.Active = false;
+    board->castling.white_kingside = true;
+    board->castling.white_queenside = true;
+    board->castling.black_kingside = true;
+    board->castling.black_queenside = true;
+
     for(int row = 0 ; row<BOARD_SIZE ;row++)
     {
         for(int col = 0 ; col<BOARD_SIZE ; col++)
@@ -30,7 +37,7 @@ void InitializeBoard(Board *board)
     board->current_turn = PIECE_WHITE;
 }
 
-
+/* this check whether the move played currently by player leave their king in check or not */
 static bool WouldLeaveKingInCheck(Board *board , 
         int from_row , int from_col ,
         int to_row , int to_col)
@@ -59,6 +66,7 @@ static bool WouldLeaveKingInCheck(Board *board ,
 
     return IsKingInCheck(&test , moving_piece.color);
 }
+/* this check validation of move according to rule as we all as expose of king if the move is played */
 bool IsMoveLegal(Board *board,
         int from_row, int from_col,
         int to_row, int to_col)
@@ -75,13 +83,53 @@ bool IsMoveLegal(Board *board,
 
     return true;
 }
+/* trying to move every move to its every possible destination so that we can verify if there is any legal move available to conclude checkmate */
+bool HasAnyLegalMove(Board *board)
+{
+    for (int from_row = 0; from_row < BOARD_SIZE; from_row++) {
+        for (int from_col = 0; from_col < BOARD_SIZE; from_col++) {
+
+            Piece piece = board->squares[from_row][from_col];
+
+            if (piece.type == PIECE_NONE ||
+                piece.color != board->current_turn) {
+                continue;
+            }
+
+            for (int to_row = 0; to_row < BOARD_SIZE; to_row++) {
+                for (int to_col = 0; to_col < BOARD_SIZE; to_col++) {
+
+                    if (IsMoveLegal(board,
+                                from_row, from_col,
+                                to_row, to_col)) {
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
 bool MovePiece(Board *board ,
         int from_row , int from_col ,
         int to_row , int to_col, ChessSound *sound , PieceType promotion_type)
 {
     if (!IsMoveLegal(board, from_row, from_col, to_row, to_col)) return false;
-
     Piece moving_piece = board->squares[from_row][from_col];
+
+    bool is_castling = false;
+
+    if (moving_piece.type == PIECE_KING && abs(to_col - from_col) == 2) {
+        int rook_from = (to_col == 6) ? 7 : 0;
+        int rook_to   = (to_col == 6) ? 5 : 3;
+        board->squares[from_row][rook_to] = board->squares[from_row][rook_from];
+        board->squares[from_row][rook_from].type = PIECE_NONE;
+        board->squares[from_row][rook_from].color = COLOR_NONE;
+        is_castling = true;
+    }
+
     if (board->promotion.Active) {
         moving_piece.type = promotion_type;
     }
@@ -97,6 +145,7 @@ bool MovePiece(Board *board ,
 
         board->squares[captured_row][captured_col].type = PIECE_NONE;
         board->squares[captured_row][captured_col].color = COLOR_NONE;
+        iscapture = true;
     }
 
     if(moving_piece.type == PIECE_PAWN 
@@ -130,6 +179,18 @@ bool MovePiece(Board *board ,
     board->previous_move.to_row = to_row;
     board->previous_move.to_col = to_col;
 
+    if (moving_piece.type == PIECE_KING) {
+        if (moving_piece.color == PIECE_WHITE)
+            board->castling.white_kingside = board->castling.white_queenside = false;
+        else
+            board->castling.black_kingside = board->castling.black_queenside = false;
+    }
+    // a rook leaving its corner, or being captured there
+    if ((from_row == 7 && from_col == 7) || (to_row == 7 && to_col == 7)) board->castling.white_kingside = false;
+    if ((from_row == 7 && from_col == 0) || (to_row == 7 && to_col == 0)) board->castling.white_queenside = false;
+    if ((from_row == 0 && from_col == 7) || (to_row == 0 && to_col == 7)) board->castling.black_kingside = false;
+    if ((from_row == 0 && from_col == 0) || (to_row == 0 && to_col == 0)) board->castling.black_queenside = false;
+
     //switch turn
     board->current_turn = (board->current_turn == PIECE_WHITE)? PIECE_BLACK : PIECE_WHITE;
    // check if king is in check. if it is then playsound
@@ -142,14 +203,15 @@ bool MovePiece(Board *board ,
         PlayChessSound(sound , SOUND_PROMOTION); 
     }else if(iscapture){
          PlayChessSound(sound , SOUND_CAPTURE);
+    }else if(is_castling){
+        PlayChessSound(sound , SOUND_CASTLING);
     }else{
         PlayChessSound(sound , SOUND_MOVE);
     }
-
     return true;
 
 }
-
+/* place the piece to its respective position at start */
 void StartingPosition(Board *board)
 {
     InitializeBoard(board);

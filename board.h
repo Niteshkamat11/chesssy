@@ -31,7 +31,8 @@ void DrawBoard(
         int selected_column,
         PieceTextures *textures,
         const BoardTheme *theme,
-        bool dragging
+        bool dragging,
+        bool checkmate
 );
 #endif
 

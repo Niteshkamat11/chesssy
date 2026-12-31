@@ -15,4 +15,5 @@ bool IsQueenMoveValid(Board *board, int from_row, int from_col, int to_row, int 
 bool IsKingInCheck(Board *board, PieceColor color);
 bool FindKing(Board *board , PieceColor color,int *king_row , int *king_col);
 bool IsPawnAttackingSquare(Board *board,int from_row, int from_col,int to_row, int to_col);
+bool IsCastlingMoveValid(Board *board,int from_row, int from_col,int to_row, int to_col);
 #endif

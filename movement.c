@@ -1,3 +1,4 @@
+#include "movement.h"
 #include <stdbool.h>
 #include "board_state.h"
 #include "piece.h"
@@ -132,6 +133,104 @@ bool IsBishopMoveValid(Board *board, int from_row, int from_col, int to_row, int
     return true;    
 }
 
+static bool IsSquareAttacked(Board *board, int row, int col, PieceColor attacker)
+{
+    for (int r = 0; r < BOARD_SIZE; r++) {
+        for (int c = 0; c < BOARD_SIZE; c++) {
+
+            if (board->squares[r][c].color != attacker)
+                continue;
+
+            PieceType type = board->squares[r][c].type;
+
+            if (type == PIECE_ROOK &&
+                    IsRookMoveValid(board, r, c, row, col))
+                return true;
+
+            if (type == PIECE_BISHOP &&
+                    IsBishopMoveValid(board, r, c, row, col))
+                return true;
+
+            if (type == PIECE_QUEEN &&
+                    IsQueenMoveValid(board, r, c, row, col))
+                return true;
+
+            if (type == PIECE_KNIGHT &&
+                    IsKnightMoveValid(board, r, c, row, col))
+                return true;
+
+            if (type == PIECE_PAWN &&
+                    IsPawnAttackingSquare(board, r, c, row, col))
+                return true;
+
+            if (type == PIECE_KING &&
+                    abs(r - row) <= 1 && abs(c - col) <= 1)
+                return true;
+        }
+    }
+
+    return false;
+}
+
+bool IsCastlingMoveValid(Board *board,int from_row, int from_col,int to_row, int to_col)
+{
+    PieceColor color = board->squares[from_row][from_col].color;
+
+    PieceColor opponent = (color == PIECE_WHITE) ?
+    PIECE_BLACK : PIECE_WHITE;
+
+    int home_row = (color == PIECE_WHITE) ? 7 : 0;
+    int step = (to_col == 6) ? 1 : -1;
+    if (IsSquareAttacked(board, home_row, 4 + step, opponent) || IsSquareAttacked(board, home_row, 4 + 2 * step, opponent)) return false;
+    
+    if(IsKingInCheck(board,color)) return false;
+
+
+    // King must be on its starting square.
+    if (from_row != home_row || from_col != 4)
+        return false;
+
+    // Kingside castling.
+    if (to_row == home_row && to_col == 6) {
+
+        if (color == PIECE_WHITE && !board->castling.white_kingside) return false;
+
+        if (color == PIECE_BLACK && !board->castling.black_kingside) return false;
+
+        // Kingside rook must still be in its starting position.
+        Piece rook = board->squares[home_row][7];
+
+        if (rook.type != PIECE_ROOK || rook.color != color)  return false;
+
+        // Squares between king and rook must be empty.
+        if (board->squares[home_row][5].type != PIECE_NONE ||
+                board->squares[home_row][6].type != PIECE_NONE)
+            return false;
+    }
+
+    // Queenside castling.
+    else if (to_row == home_row && to_col == 2) {
+        if (color == PIECE_WHITE && !board->castling.white_queenside) return false;
+
+        if (color == PIECE_BLACK && !board->castling.black_queenside) return false;
+
+        // Queenside rook must still be in its starting position.
+        Piece rook = board->squares[home_row][0];
+
+        if (rook.type != PIECE_ROOK || rook.color != color) return false;
+
+        // Squares between king and rook must be empty.
+        if (board->squares[home_row][1].type != PIECE_NONE ||
+                board->squares[home_row][2].type != PIECE_NONE ||
+                board->squares[home_row][3].type != PIECE_NONE)
+            return false;
+    }
+    else {
+        return false;
+    }
+
+    return true;
+}
 
 bool IsKingMoveValid(Board *board, int from_row, int from_col, int to_row, int to_col){
 
@@ -262,10 +361,14 @@ bool IsMoveValid(Board *board , int from_row , int from_col , int to_row , int t
     }   
 
     /* if we are trying to move KING then call IsKingMoveValid func to check whether move is valid or not */
-    if (board->squares[from_row][from_col].type == PIECE_KING){
-        if (!IsKingMoveValid(board, from_row, from_col, to_row, to_col))
-            return false;
+    if (board->squares[from_row][from_col].type == PIECE_KING) {
+    if (abs(to_col - from_col) == 2) {
+        if (!IsCastlingMoveValid(board,from_row, from_col, to_row, to_col)) return false;
     }
+    else {
+        if (!IsKingMoveValid(board,from_row, from_col, to_row, to_col)) return false;
+    }
+}
 
     /* if we are trying to move QUEEN then call IsQueenMoveValid func to check whether move is valid or not */
     if (board->squares[from_row][from_col].type == PIECE_QUEEN){

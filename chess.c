@@ -8,6 +8,8 @@
 #include "timer.h"
 #include "sound.h"
 #include <math.h>
+#include "movement.h"
+#include <stddef.h>
 
 #define BACKGROUND_COLOR (Color){ 18  , 25, 36 , 255} // dark blue-charcoal
 #define PLAYER_PANEL (Color){43, 57, 74, 255} // muted slae grey ches
@@ -139,7 +141,7 @@ int main(void)
 
     Font name_font = {0}, rating_font = {0}, clock_font = {0};
     float loaded = 0.0f;
-    SetTargetFPS(120); //setting fps = 60
+    SetTargetFPS(60); //setting fps = 60
     int selected_row = -1;
     int selected_column = -1;
 
@@ -147,12 +149,14 @@ int main(void)
     Board board = {0};
     StartingPosition(&board);
     board.promotion.Active = false;
-    ThemeType selected_theme = THEME_CLASSIC; 
+    ThemeType selected_theme = THEME_CHESSY; 
     BoardTheme current_theme = GetTheme(selected_theme);
     ChessTimer timer;
     Timer_Init(&timer, 10 * 60);
 
     bool dragging = false;
+    int checked_turn = -1;
+    bool checkmate = false, stalemate = false;
     while (!WindowShouldClose()) {
 
         float dpi = 1.0f; //how big to draw things
@@ -202,6 +206,35 @@ int main(void)
 
         //timer
         Timer_Update(&timer, board.current_turn, GetFrameTime());
+
+
+        if (checked_turn != (int)board.current_turn) {   // runs only when the turn changes
+            checked_turn = board.current_turn;
+            bool no_moves = !HasAnyLegalMove(&board);
+            bool in_check = IsKingInCheck(&board, board.current_turn);
+            checkmate = no_moves && in_check;
+            stalemate = no_moves && !in_check;
+        }
+
+        const char *result = NULL;
+        if (checkmate) result = board.current_turn == PIECE_WHITE ?
+            "Checkmate! Opponent wins - press R" : "Checkmate! You win - press R";
+        else if (stalemate) result = "Stalemate - press R";
+        else if (timer.white_time <= 0) result = "Opponent wins on time - press R";
+        else if (timer.black_time <= 0) result = "You win on time - press R";
+
+        if (result) { timer.running = false; dragging = false; }
+
+        if (result && IsKeyPressed(KEY_R)) {             // new game
+            StartingPosition(&board);
+            Timer_Init(&timer, 10 * 60);
+            selected_row = selected_column = -1;
+            checked_turn = -1;
+            checkmate = stalemate = false;
+            result = NULL;
+        }
+
+
 
         int window_width = GetScreenWidth(); //get the actual window width
         int window_height = GetScreenHeight(); //actual window height
@@ -318,10 +351,14 @@ int main(void)
             int row, column;
             if (timer.running && selected_row != -1 &&
                     mouse_to_board(GetMouseX(), GetMouseY(), board_x, board_y, square_size, &row, &column) &&
-                    MovePiece(&board, selected_row, selected_column, row, column, &sound, PIECE_NONE))
+                    (row != selected_row || column != selected_column))
+
             {
-                selected_row = -1;
-                selected_column = -1;
+                if(MovePiece(&board, selected_row, selected_column, row, column, &sound, PIECE_NONE))
+                    selected_row =  selected_column = -1;
+
+                else 
+                    PlayChessSound(&sound, SOUND_ILLMOVE);
             }
         }
 
@@ -362,7 +399,7 @@ int main(void)
         DrawClock(PlayerBar, clock_font, clock_size, dpi,timer.black_time,PIECE_BLACK, board.current_turn );
         DrawClock(BottomPlayerBar, clock_font, clock_size,dpi, timer.white_time,PIECE_WHITE, board.current_turn );
 
-        DrawBoard(&board,board_x , board_y , square_size , selected_row , selected_column,&textures,&current_theme , dragging); //calling fxn for drawing chess board
+        DrawBoard(&board,board_x , board_y , square_size , selected_row , selected_column,&textures,&current_theme , dragging , checkmate); //calling fxn for drawing chess board
         if (dragging && selected_row != -1) {
             Texture2D t = GetPieceTexture(board.squares[selected_row][selected_column], &textures);
             Vector2 m = GetMousePosition();
@@ -462,6 +499,12 @@ int main(void)
 
             }
 
+        }
+        if (result) {
+            Vector2 s = MeasureTextEx(name_font, result, name_size, 0);
+            Vector2 p = { board_x + (board_pixels - s.x) / 2, board_y + (board_pixels - s.y) / 2 };
+            DrawRectangle(p.x - 16, p.y - 12, s.x + 32, s.y + 24, (Color){0, 0, 0, 210});
+            DrawTextEx(name_font, result, p, name_size, 0, RAYWHITE);
         }
         EndDrawing(); //end drawing 
     }

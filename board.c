@@ -1,6 +1,7 @@
 #include "board.h"
 #include "board_state.h"
 #include "movement.h"
+#include <math.h>
 Texture2D GetPieceTexture(Piece piece, PieceTextures *textures)
 {
     switch(piece.type)
@@ -34,17 +35,25 @@ Texture2D GetPieceTexture(Piece piece, PieceTextures *textures)
 
     }
 }
-
-
 void DrawBoard(Board *board,
         int board_x , int board_y ,
         int square_size , 
         int selected_row , int selected_column ,
         PieceTextures *textures,
         const BoardTheme *theme,
-        bool dragging
+        bool dragging,
+        bool checkmate
         )
 {
+    static double checkmate_start_time = -1.0;
+
+    if (checkmate) {
+        if (checkmate_start_time < 0.0) {
+            checkmate_start_time = GetTime();
+        }
+    } else {
+        checkmate_start_time = -1.0;
+    }
     int start_x = board_x;
 
     int king_row = -1;
@@ -56,6 +65,24 @@ void DrawBoard(Board *board,
 
     //creating array for rank for labeling the square
     const char ranks[] = "87654321";
+    
+    /* calculate legal move only when the selection changes */
+    static bool legal[BOARD_SIZE][BOARD_SIZE];
+    static int cached_row = -1, cached_col = -1;
+    static PieceColor cached_turn = PIECE_WHITE;
+
+    if (selected_row != cached_row || selected_column != cached_col ||
+            board->current_turn != cached_turn) {
+        cached_row = selected_row;
+        cached_col = selected_column;
+        cached_turn = board->current_turn;
+        for (int r = 0; r < BOARD_SIZE; r++)
+            for (int c = 0; c < BOARD_SIZE; c++)
+                legal[r][c] = IsMoveLegal(board, selected_row, selected_column, r, c);
+    }
+
+
+
 
     for(int row = 0 ; row < BOARD_SIZE ; row++)
     {
@@ -67,23 +94,47 @@ void DrawBoard(Board *board,
 
             DrawRectangle(board_x, board_y, square_size, square_size, square_color);
 
+            PreviousMove last = board->previous_move;
+            if (last.piece_type != PIECE_NONE &&
+                    ((row == last.from_row && col == last.from_col) ||
+                     (row == last.to_row && col == last.to_col)))
+                DrawRectangle(board_x, board_y, square_size, square_size, (Color){246 , 214, 110, 90});
+
             if(col == 0)
             { 
                 char rank[] = {ranks[row], '\0'};
                 DrawText(rank, board_x + 3, board_y +2, 10, BLACK); //drawtext
             }
             if(king_in_check && row == king_row && col == king_col){
-                BeginScissorMode(board_x, board_y, square_size, square_size);   // draw only inside this square
-                DrawCircleGradient(
-                        (Vector2){
-                        board_x + square_size / 2.0f,
-                        board_y + square_size / 2.0f,
-                        },
-                        square_size * 0.72f,
-                        (Color){220, 25, 25, 250},
-                        (Color){220, 25, 25, 0}
-                        );
-                EndScissorMode();
+                if (checkmate) {
+                    float pulse = 0.5f + 0.5f * sinf((float)GetTime() * 2.5f);
+                    float radius = square_size *(0.78f + 0.05f * pulse);
+                    unsigned char alpha = (unsigned char)(150 + 105 * pulse);
+                    BeginScissorMode(board_x, board_y, square_size, square_size);
+
+                    DrawCircleGradient(
+                            (Vector2){board_x + square_size / 2.0f,
+                            board_y + square_size / 2.0f},
+                            radius,
+                            (Color){230, 0, 38, alpha},
+                            (Color){230, 0, 38, 0}
+                            );
+
+                    EndScissorMode();
+                    }else {
+                    BeginScissorMode(board_x, board_y, square_size, square_size); // draw only inside this square
+                    DrawCircleGradient(
+
+                            (Vector2){
+                            board_x + square_size / 2.0f,
+                            board_y + square_size / 2.0f,
+                            },
+                            square_size * 0.72f,
+                            (Color){220, 25, 25, 250},
+                            (Color){220, 25, 25, 0}
+                            );
+                    EndScissorMode();
+                }
             }
            
             if( row == selected_row && col == selected_column)
@@ -92,7 +143,7 @@ void DrawBoard(Board *board,
             }
 
             if (selected_row != -1 && selected_column != -1) {
-                if (IsMoveLegal(board,selected_row, selected_column,row, col)) {
+                if (legal[row][col]) {
                     Piece destination = board->squares[row][col];
 
                     float center_x = board_x + square_size / 2.0f;
@@ -145,6 +196,14 @@ void DrawBoard(Board *board,
                         (float)square_size,
                         (float)square_size
                     };
+                    if (checkmate && row == king_row && col == king_col) {
+                        float elapsed = GetTime() - checkmate_start_time;
+                        if(elapsed < 1.2f){
+                            float progress = 1.0f - elapsed / 1.2f;
+                            float amplitude = 5.0f * progress * progress;
+                            destination.x += sinf(elapsed * 55.0f) * amplitude;
+                        }
+                    }
                     DrawTexturePro(
                             current_texture,
                             source,

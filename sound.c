@@ -9,6 +9,8 @@ void LoadChessSound(ChessSound *sound){
     sound->checkmate = LoadSound("assets/sounds/checkmate.wav");
     sound->promotion = LoadSound("assets/sounds/promotion.wav");
     sound->castling = LoadSound("assets/sounds/castling.wav");
+    sound->illmove = LoadSound("assets/sounds/ill-move.wav");
+
 }
  void UnloadChessSound(ChessSound *sound){
     UnloadSound(sound->move);
@@ -40,6 +42,9 @@ void PlayChessSound(ChessSound *sound , SoundType type){
                 break;
         case SOUND_CASTLING:
                 PlaySound(sound->castling);
+                break;
+        case SOUND_ILLMOVE:
+                PlaySound(sound->illmove);
     }
 }
 

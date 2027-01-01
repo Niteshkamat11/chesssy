@@ -2,7 +2,9 @@ name: Android Build
 
 on:
   push:
-    branches: [android-build]
+    branches:
+      - android-build
+      - 'android-preview/**' 
   workflow_dispatch:
 
 jobs:

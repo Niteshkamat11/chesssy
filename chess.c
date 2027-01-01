@@ -86,11 +86,14 @@ static void DrawClock(
         text_color
     );
 }
+
+#ifndef __ANDROID__
 // from GLFW, which is already inside raylib
 typedef struct GLFWwindow GLFWwindow;
 GLFWwindow *glfwGetCurrentContext(void);
 void glfwGetWindowSize(GLFWwindow *window, int *width, int *height);
 void glfwGetWindowContentScale(GLFWwindow *window, float *x, float *y);
+#endif
 
 int main(int argc , char * argv[])
 {
@@ -107,7 +110,7 @@ int main(int argc , char * argv[])
 #ifdef __ANDROID__
     InitWindow(0, 0, "Chessy"); //phone full screen
 #else
-    InitWindow(1280, 800, "Chessy"); //phone full screen
+    InitWindow(1280, 800, "Chessy"); //Desktop window
 #endif
 
     if (!IsWindowReady()) 
@@ -115,8 +118,9 @@ int main(int argc , char * argv[])
         TraceLog(LOG_ERROR, "Failed to initialize window");
         return 1;
     }
-
+#ifndef __ANDROID__
     SetWindowMinSize(800 , 600 );
+#endif
     ChessSound sound = {0};
     LoadChessSound(&sound);
 
@@ -241,9 +245,10 @@ int main(int argc , char * argv[])
 
         if (result) { timer.running = false; dragging = false; }
         
-        bool restart = IsKeyPressed(KEY_R);
 #ifdef __ANDROID__
-        restart = restart || IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+        bool restart = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+#else
+        bool restart = IsKeyPressed(KEY_R);
 #endif
         if (result && restart) {             // new game
             StartingPosition(&board);
@@ -284,6 +289,8 @@ int main(int argc , char * argv[])
         int container_y = (window_height - container_height) / 2;
         int board_y = container_y + padding + player_bar_height + panel_board_gap;
 
+//for android ui board debugging
+#ifdef __ANDROID__
         static bool screen_logged = false;
 
         if (!screen_logged) {
@@ -296,7 +303,8 @@ int main(int argc , char * argv[])
 
             screen_logged = true;
         }
-
+#endif
+        
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && timer.running){
             int row , column;
             if(board.promotion.Active){
@@ -538,6 +546,7 @@ int main(int argc , char * argv[])
         }
 
         if (result) {
+        #ifdef __ANDROID__
             float font_size = name_size;
             Vector2 s = MeasureTextEx(name_font, result, font_size, 0);
             if (s.x > board_pixels - 40) {      // too wide: shrink to fit
@@ -547,6 +556,15 @@ int main(int argc , char * argv[])
             Vector2 p = { board_x + (board_pixels - s.x) / 2, board_y + (board_pixels - s.y) / 2 };
             DrawRectangle(p.x - 16, p.y - 12, s.x + 32, s.y + 24, (Color){0, 0, 0, 210});
             DrawTextEx(name_font, result, p, font_size, 0, RAYWHITE);
+        #else 
+            Vector2 s = MeasureTextEx(name_font, result, name_size, 0);
+            Vector2 p = {
+                board_x + (board_pixels - s.x) /2 ,
+                board_y + (board_pixels - s.y) /2
+            };
+            DrawRectangle(p.x - 16, p.y - 12, s.x + 32, s.y + 24, (Color){0, 0, 0, 210});
+            DrawTextEx(name_font, result, p, name_size, 0, RAYWHITE);
+        #endif
         }
         EndDrawing(); //end drawing 
     }

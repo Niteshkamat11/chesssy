@@ -36,6 +36,7 @@ Texture2D GetPieceTexture(Piece piece, PieceTextures *textures)
     }
 }
 
+#ifdef __ANDROID__
 static void DrawCaptureCorners(float cx, float cy, float size, Color color)
 {
     float half = size / 2.0f;
@@ -58,6 +59,7 @@ static void DrawCaptureCorners(float cx, float cy, float size, Color color)
         }
     }
 }
+#endif
 
 void DrawBoard(Board *board,
         int board_x , int board_y ,
@@ -133,26 +135,44 @@ void DrawBoard(Board *board,
                 Vector2 center = {board_x + square_size / 2.0f, board_y + square_size / 2.0f};
                 if (checkmate) {
                     float pulse = 0.5f + 0.5f * sinf((float)GetTime() * 2.5f);
-                    // float radius = square_size *(0.78f + 0.05f * pulse);
                     unsigned char alpha = (unsigned char)(150 + 105 * pulse);
-                    // BeginScissorMode(board_x, board_y, square_size, square_size);
-
+            #ifdef __ANDROID__
                     DrawCircleGradient(
                             center, 
                             square_size * (0.50f + 0.03f * pulse),
                             (Color){230, 0, 38, alpha},
                             (Color){230, 0, 38, 0}
                             );
-                    // EndScissorMode();
+            #else
+                    float radius = square_size *(0.78f + 0.05f * pulse);
+                    BeginScissorMode(board_x, board_y, square_size, square_size);
+                    DrawCircleGradient(
+                            center, 
+                            radius,
+                            (Color){230, 0, 38, alpha},
+                            (Color){230, 0, 38, 0}
+                            );
+                    EndScissorMode();
+            #endif
                     }else {
-                    //BeginScissorMode(board_x, board_y, square_size, square_size); // draw only inside this square
+            #ifdef __ANDROID__
+
                     DrawCircleGradient(
                             center,
                             square_size * 0.6f,
                             (Color){220, 25, 25, 250},
                             (Color){220, 25, 25, 0}
                             );
-                    //EndScissorMode();
+            #else
+                    BeginScissorMode(board_x, board_y, square_size, square_size); // draw only inside this square
+                    DrawCircleGradient(
+                            center,
+                            square_size * 0.72f,
+                            (Color){220, 25, 25, 250},
+                            (Color){220, 25, 25, 0}
+                            );
+                    EndScissorMode();
+            #endif
                 }
             }
            
@@ -178,8 +198,20 @@ void DrawBoard(Board *board,
                                 );
                     } else {
                         // Legal capture: draw a ring
+                    #ifdef __ANDROID__
                         DrawCaptureCorners(center_x,center_y,square_size,(Color){100,130,65,150});
-
+                    #else
+                        BeginScissorMode(board_x, board_y, square_size, square_size);   // draw only inside this square
+                        DrawRing(
+                                (Vector2){center_x, center_y},
+                                square_size * 0.56f,    // hole size
+                                square_size * 0.75f,    // outer edge, past the corners
+                                0, 360,                 // full circle
+                                64,                     // smoothness
+                                (Color){100, 130, 65, 150}
+                                );
+                        EndScissorMode();
+                    #endif
                     }
                 }
             }

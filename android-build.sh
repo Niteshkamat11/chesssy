@@ -5,6 +5,8 @@ set -Eeuo pipefail
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
 
+PACKAGE_NAME="com.chessy.game"
+
 # Check required tools.
 for cmd in git gh adb; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
@@ -22,10 +24,30 @@ if ! adb get-state >/dev/null 2>&1; then
     exit 1
 fi
 
-# Create an isolated Git index. Your real index is untouched.
+# Create an isolated Git index.
 TEMP_INDEX="$(mktemp)"
 DOWNLOAD_DIR="$(mktemp -d)"
-trap 'rm -f "$TEMP_INDEX"; rm -rf "$DOWNLOAD_DIR"' EXIT
+
+PREVIEW_BRANCH=""
+REMOTE_BRANCH_CREATED=0
+
+# Clean up local files and temporary remote branch.
+cleanup() {
+    local status=$?
+
+    if [[ "$REMOTE_BRANCH_CREATED" -eq 1 ]]; then
+        echo "Cleaning up temporary remote branch..."
+        git push origin --delete "$PREVIEW_BRANCH" >/dev/null 2>&1 \
+            || echo "Warning: Could not delete temporary branch: $PREVIEW_BRANCH"
+    fi
+
+    rm -f "$TEMP_INDEX"
+    rm -rf "$DOWNLOAD_DIR"
+
+    exit "$status"
+}
+
+trap cleanup EXIT
 
 export GIT_INDEX_FILE="$TEMP_INDEX"
 
@@ -50,6 +72,7 @@ unset GIT_INDEX_FILE
 echo "Pushing temporary branch: $PREVIEW_BRANCH"
 
 git push origin "$SNAPSHOT_COMMIT:refs/heads/$PREVIEW_BRANCH"
+REMOTE_BRANCH_CREATED=1
 
 echo "Waiting for GitHub Actions to start..."
 
@@ -80,6 +103,7 @@ if [[ -z "$RUN_ID" ]]; then
 fi
 
 echo "Build started: $RUN_ID"
+
 gh run watch "$RUN_ID" --exit-status
 
 echo "Downloading APK..."
@@ -102,9 +126,18 @@ mkdir -p "$OUTPUT_DIR"
 OUTPUT_APK="$OUTPUT_DIR/chessy-$TIMESTAMP.apk"
 cp "$APK_FILE" "$OUTPUT_APK"
 
-echo "Installing APK on your phone..."
+echo "Checking for an existing Chessy installation..."
 
-adb install -r "$OUTPUT_APK"
+if adb shell pm list packages "$PACKAGE_NAME" |
+    grep -Fxq "package:$PACKAGE_NAME"; then
+
+    echo "Uninstalling existing Chessy..."
+    adb uninstall "$PACKAGE_NAME"
+fi
+
+echo "Installing new APK..."
+
+adb install "$OUTPUT_APK"
 
 echo
 echo "=================================="
@@ -112,7 +145,3 @@ echo " Android preview build successful!"
 echo " APK: $OUTPUT_APK"
 echo "=================================="
 
-# Remove the temporary remote branch after a successful build.
-git push origin --delete "$PREVIEW_BRANCH"
-
-echo "Temporary branch cleaned up."

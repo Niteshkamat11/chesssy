@@ -35,6 +35,30 @@ Texture2D GetPieceTexture(Piece piece, PieceTextures *textures)
 
     }
 }
+
+static void DrawCaptureCorners(float cx, float cy, float size, Color color)
+{
+    float half = size / 2.0f;
+    float radius = size * 0.56f;
+    float start = acosf(half / radius);
+    float end = PI / 2.0f - start;
+
+    for (int c = 0; c < 4; c++) {
+        float sx = (c == 0 || c == 3) ? 1.0f : -1.0f;
+        float sy = (c < 2) ? 1.0f : -1.0f;
+        Vector2 corner = { cx + sx * half, cy + sy * half };
+
+        for (int i = 0; i < 8; i++) {
+            float a = start + (end - start) * i / 8;
+            float b = start + (end - start) * (i + 1) / 8;
+            Vector2 p = { cx + sx * radius * cosf(a), cy + sy * radius * sinf(a) };
+            Vector2 q = { cx + sx * radius * cosf(b), cy + sy * radius * sinf(b) };
+            if (sx * sy > 0) DrawTriangle(corner, p, q, color);
+            else             DrawTriangle(corner, q, p, color);
+        }
+    }
+}
+
 void DrawBoard(Board *board,
         int board_x , int board_y ,
         int square_size , 
@@ -106,34 +130,29 @@ void DrawBoard(Board *board,
                 DrawText(rank, board_x + 3, board_y +2, 10, BLACK); //drawtext
             }
             if(king_in_check && row == king_row && col == king_col){
+                Vector2 center = {board_x + square_size / 2.0f, board_y + square_size / 2.0f};
                 if (checkmate) {
                     float pulse = 0.5f + 0.5f * sinf((float)GetTime() * 2.5f);
-                    float radius = square_size *(0.78f + 0.05f * pulse);
+                    // float radius = square_size *(0.78f + 0.05f * pulse);
                     unsigned char alpha = (unsigned char)(150 + 105 * pulse);
-                    BeginScissorMode(board_x, board_y, square_size, square_size);
+                    // BeginScissorMode(board_x, board_y, square_size, square_size);
 
                     DrawCircleGradient(
-                            (Vector2){board_x + square_size / 2.0f,
-                            board_y + square_size / 2.0f},
-                            radius,
+                            center, 
+                            square_size * (0.50f + 0.03f * pulse),
                             (Color){230, 0, 38, alpha},
                             (Color){230, 0, 38, 0}
                             );
-
-                    EndScissorMode();
+                    // EndScissorMode();
                     }else {
-                    BeginScissorMode(board_x, board_y, square_size, square_size); // draw only inside this square
+                    //BeginScissorMode(board_x, board_y, square_size, square_size); // draw only inside this square
                     DrawCircleGradient(
-
-                            (Vector2){
-                            board_x + square_size / 2.0f,
-                            board_y + square_size / 2.0f,
-                            },
-                            square_size * 0.72f,
+                            center,
+                            square_size * 0.6f,
                             (Color){220, 25, 25, 250},
                             (Color){220, 25, 25, 0}
                             );
-                    EndScissorMode();
+                    //EndScissorMode();
                 }
             }
            
@@ -159,17 +178,8 @@ void DrawBoard(Board *board,
                                 );
                     } else {
                         // Legal capture: draw a ring
-                        BeginScissorMode(board_x, board_y, square_size, square_size);   // draw only inside this square
-                        DrawRing(
-                                (Vector2){center_x, center_y},
-                                square_size * 0.56f,    // hole size
-                                square_size * 0.75f,    // outer edge, past the corners
-                                0, 360,                 // full circle
-                                64,                     // smoothness
-                                (Color){100, 130, 65, 150}
-                                );
-                        EndScissorMode();
-                                          
+                        DrawCaptureCorners(center_x,center_y,square_size,(Color){100,130,65,150});
+
                     }
                 }
             }

@@ -16,10 +16,9 @@ endif()
 # use c99 standard
 set(CMAKE_C_STANDARD 99)
 
-# linux and wayland only
+# linux: add wayland support (x11 is already on by default)
 if(UNIX AND NOT APPLE)
     set(GLFW_BUILD_WAYLAND ON CACHE BOOL "" FORCE)
-    #set(GLFW_BUILD_X11 OFF CACHE BOOL "" FORCE)
 endif()
 
 # Windows: put the C runtime inside the exe
@@ -63,5 +62,4 @@ add_custom_command(TARGET chess POST_BUILD
         ${CMAKE_SOURCE_DIR}/assets
         $<TARGET_FILE_DIR:chess>/assets
 )
-
 

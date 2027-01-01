@@ -104,7 +104,12 @@ int main(int argc , char * argv[])
     flags |= FLAG_WINDOW_HIGHDPI;
 #endif
     SetConfigFlags(flags);
-    InitWindow(1280, 800, "Chessy"); //this creates a intial window later we will calculate everything dynamically
+#ifdef __ANDROID__
+    InitWindow(0, 0, "Chessy"); //phone full screen
+#else
+    InitWindow(1280, 800, "Chessy"); //phone full screen
+#endif
+
     if (!IsWindowReady()) 
     {
         TraceLog(LOG_ERROR, "Failed to initialize window");
@@ -178,6 +183,10 @@ int main(int argc , char * argv[])
         }
 #endif
 
+#ifdef __ANDROID__
+        dpi = GetScreenWidth() / 400.0f;   // treat the phone as 400 units wide
+#endif
+
         int name_size = (int)roundf(22 * dpi);
         int rating_size = (int)roundf(16 *dpi);
         int clock_size =(int)roundf(24 * dpi);
@@ -198,9 +207,14 @@ int main(int argc , char * argv[])
             SetTextureFilter(rating_font.texture, TEXTURE_FILTER_BILINEAR);
             SetTextureFilter(clock_font.texture, TEXTURE_FILTER_BILINEAR);
         }
+#ifdef __ANDROID__
+        int margin = (int)roundf(8 * dpi) ;
+        int sidebar_width = 0 , layout_gap = 0 ;
+#else
         int margin = (int)roundf(24 * dpi) ;
         int sidebar_width = (int)roundf(280 * dpi) ;
         int layout_gap = (int)roundf(20 * dpi) ;
+#endif
         int padding = (int)roundf(5 * dpi) ; // inner space between container and board 
         int player_bar_height = (int)roundf(56 * dpi) ; //height of panel
         int panel_board_gap = (int)roundf(12 * dpi) ;
@@ -226,8 +240,12 @@ int main(int argc , char * argv[])
         else if (timer.black_time <= 0) result = "You win on time - press R";
 
         if (result) { timer.running = false; dragging = false; }
-
-        if (result && IsKeyPressed(KEY_R)) {             // new game
+        
+        bool restart = IsKeyPressed(KEY_R);
+#ifdef __ANDROID__
+        restart = restart || IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+#endif
+        if (result && restart) {             // new game
             StartingPosition(&board);
             Timer_Init(&timer, 10 * 60);
             selected_row = selected_column = -1;
@@ -259,9 +277,25 @@ int main(int argc , char * argv[])
         int container_height = board_pixels +( 2 * player_bar_height) + (2 *padding)+(2*panel_board_gap);
         int container_width = board_pixels  + (2 *padding);
         int container_x = margin;
+#ifdef __ANDROID__
+        container_x = (window_width - container_width) /2;
+#endif
         int board_x = container_x + padding; 
         int container_y = (window_height - container_height) / 2;
         int board_y = container_y + padding + player_bar_height + panel_board_gap;
+
+        static bool screen_logged = false;
+
+        if (!screen_logged) {
+            TraceLog(LOG_INFO,
+                    "CHESSY_SCREEN: Screen=%dx%d Render=%dx%d Board=%d,%d Square=%d",
+                    GetScreenWidth(), GetScreenHeight(),
+                    GetRenderWidth(), GetRenderHeight(),
+                    board_x, board_y, square_size
+                    );
+
+            screen_logged = true;
+        }
 
         if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && timer.running){
             int row , column;
@@ -502,11 +536,17 @@ int main(int argc , char * argv[])
             }
 
         }
+
         if (result) {
-            Vector2 s = MeasureTextEx(name_font, result, name_size, 0);
+            float font_size = name_size;
+            Vector2 s = MeasureTextEx(name_font, result, font_size, 0);
+            if (s.x > board_pixels - 40) {      // too wide: shrink to fit
+                font_size *= (board_pixels - 40) / s.x;
+                s = MeasureTextEx(name_font, result, font_size, 0);
+            }
             Vector2 p = { board_x + (board_pixels - s.x) / 2, board_y + (board_pixels - s.y) / 2 };
             DrawRectangle(p.x - 16, p.y - 12, s.x + 32, s.y + 24, (Color){0, 0, 0, 210});
-            DrawTextEx(name_font, result, p, name_size, 0, RAYWHITE);
+            DrawTextEx(name_font, result, p, font_size, 0, RAYWHITE);
         }
         EndDrawing(); //end drawing 
     }
